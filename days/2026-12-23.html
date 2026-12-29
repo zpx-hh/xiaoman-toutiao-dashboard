@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小满的生活笔记 · 数据看板 2026-12-23（补做）</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--background, #f8fafc);
+      color: var(--foreground, #0f172a);
+      font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif);
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--primary, #2563eb); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .board { display: flex; flex-direction: column; gap: 16px; width: 100%; }
+    .panel {
+      background: var(--card, #ffffff);
+      color: var(--card-foreground, #0f172a);
+      border: 1px solid var(--border, #e2e8f0);
+      border-radius: var(--radius, 12px);
+      padding: 18px;
+      min-width: 0;
+    }
+    .header-panel {
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: flex-start; gap: 12px;
+    }
+    .brand-title {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      margin: 0 0 6px; font-size: 21px; font-weight: 800;
+      letter-spacing: -0.01em; line-height: 1.3;
+    }
+    .subtitle { margin: 0; font-size: 13px; color: var(--muted-foreground, #64748b); }
+    .subtitle + .subtitle { margin-top: 4px; }
+    .meta-badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 500;
+      background: var(--secondary, #f1f5f9); color: var(--secondary-foreground, #334155);
+      border: 1px solid var(--border, #e2e8f0); white-space: nowrap;
+    }
+    .badge-ok { border-color: var(--chart-2, #10b981); color: var(--foreground, #0f172a); }
+    .badge-warn { border-color: var(--chart-4, #f59e0b); color: var(--foreground, #0f172a); }
+    .badge-danger { border-color: var(--destructive, #ef4444); color: var(--foreground, #0f172a); }
+    .badge-primary { border-color: var(--chart-1, #2563eb); color: var(--foreground, #0f172a); }
+
+    .section-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: baseline; gap: 8px; margin: 0 0 12px;
+    }
+    .section-title {
+      margin: 0; font-size: 15px; font-weight: 700;
+      display: flex; align-items: center; gap: 7px; line-height: 1.4;
+    }
+    .section-dot {
+      width: 8px; height: 8px; border-radius: 999px;
+      background: var(--chart-1, #2563eb); flex-shrink: 0;
+    }
+    .section-note { font-size: 12px; color: var(--muted-foreground, #64748b); }
+
+    /* KPI */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 10px;
+    }
+    .kpi-card {
+      background: var(--card, #ffffff); color: var(--card-foreground, #0f172a);
+      border: 1px solid var(--border, #e2e8f0); border-radius: var(--radius, 12px);
+      padding: 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted-foreground, #64748b); font-weight: 600; }
+    .kpi-value {
+      font-size: 23px; font-weight: 800; line-height: 1.2;
+      font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
+    }
+    .kpi-value.missing { color: var(--muted-foreground, #64748b); }
+    .kpi-value .unit {
+      font-size: 12px; font-weight: 500; color: var(--muted-foreground, #64748b); letter-spacing: 0;
+    }
+    .kpi-value .slash { font-size: 17px; font-weight: 500; color: var(--muted-foreground, #64748b); margin: 0 2px; }
+    .kpi-sub { font-size: 11.5px; color: var(--muted-foreground, #64748b); line-height: 1.45; }
+
+    /* Goal */
+    .goal-grid { display: grid; grid-template-columns: 1.08fr 1fr; gap: 14px; align-items: start; }
+    @media (max-width: 820px) { .goal-grid { grid-template-columns: 1fr; } }
+    .goal-hero {
+      background: var(--secondary, #f1f5f9); color: var(--secondary-foreground, #0f172a);
+      border: 1px solid var(--border, #e2e8f0); border-radius: var(--radius, 12px); padding: 16px;
+    }
+    .goal-top-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 10px; }
+    .goal-label { font-size: 12.5px; color: var(--muted-foreground, #64748b); font-weight: 600; }
+    .goal-pct {
+      font-size: 36px; font-weight: 800; line-height: 1.15;
+      letter-spacing: -0.03em; font-variant-numeric: tabular-nums;
+    }
+    .goal-pct-note { font-size: 12px; font-weight: 500; color: var(--muted-foreground, #64748b); letter-spacing: 0; }
+    .goal-target { font-size: 12.5px; color: var(--muted-foreground, #64748b); white-space: nowrap; }
+    .goal-target strong { color: var(--foreground, #0f172a); }
+    .progress-track { height: 12px; border-radius: 999px; background: var(--muted, #e2e8f0); overflow: hidden; margin: 10px 0 8px; }
+    .progress-fill { height: 100%; border-radius: 999px; background: var(--chart-2, #10b981); }
+    .goal-text { font-size: 12.5px; line-height: 1.65; color: var(--foreground, #0f172a); }
+    .goal-text strong { font-weight: 700; }
+    .goal-metrics { display: flex; flex-direction: column; gap: 10px; }
+    .mini-goal {
+      border: 1px solid var(--border, #e2e8f0); border-radius: var(--radius, 10px);
+      padding: 10px 12px; background: var(--card, #ffffff);
+    }
+    .mini-goal-head { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 600; }
+    .mini-goal-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .mini-bar { height: 7px; border-radius: 999px; background: var(--muted, #e2e8f0); overflow: hidden; margin: 7px 0 5px; }
+    .mini-bar > span { display: block; height: 100%; border-radius: 999px; min-width: 2px; }
+    .mini-goal-sub { font-size: 11.5px; color: var(--muted-foreground, #64748b); line-height: 1.45; }
+
+    /* Charts */
+    .charts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 820px) { .charts-grid { grid-template-columns: 1fr; } }
+    .chart-box {
+      border: 1px solid var(--border, #e2e8f0); border-radius: var(--radius, 10px);
+      padding: 12px; background: var(--card, #ffffff); min-width: 0;
+    }
+    .chart-subtitle {
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: center; gap: 6px; margin-bottom: 8px;
+      font-size: 12.5px; font-weight: 600;
+    }
+    .chart-foot { margin-top: 8px; font-size: 11.5px; line-height: 1.55; color: var(--muted-foreground, #64748b); }
+    .chart-foot strong { color: var(--foreground, #0f172a); }
+
+    .bar-chart {
+      display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px; align-items: end; height: 168px; padding-top: 20px;
+    }
+    .bar-col { display: flex; flex-direction: column; align-items: center; gap: 5px; height: 100%; justify-content: flex-end; min-width: 0; }
+    .bar-area { width: 100%; max-width: 36px; height: 120px; display: flex; align-items: flex-end; justify-content: center; }
+    .bar-fill {
+      width: 100%; border-radius: 6px 6px 0 0; background: var(--chart-1, #2563eb);
+      position: relative; min-height: 2px;
+    }
+    .bar-fill.is-missing {
+      height: 6px !important;
+      background: repeating-linear-gradient(45deg, var(--muted, #e2e8f0) 0 4px, var(--border, #cbd5e1) 4px 8px);
+    }
+    .bar-val {
+      position: absolute; top: -19px; left: 50%; transform: translateX(-50%);
+      font-size: 11px; font-weight: 700; white-space: nowrap;
+      font-variant-numeric: tabular-nums; color: var(--foreground, #0f172a);
+    }
+    .bar-label { font-size: 10.5px; color: var(--muted-foreground, #64748b); white-space: nowrap; }
+    .bar-label.is-today { color: var(--foreground, #0f172a); font-weight: 700; }
+
+    /* Work bars */
+    .work-bars { display: flex; flex-direction: column; gap: 7px; }
+    .work-row {
+      display: grid; grid-template-columns: 104px minmax(60px, 1fr) 118px;
+      gap: 8px; align-items: center;
+    }
+    .work-name {
+      font-size: 12px; font-weight: 600; overflow: hidden;
+      text-overflow: ellipsis; white-space: nowrap;
+    }
+    .work-track { height: 10px; border-radius: 999px; background: var(--muted, #e2e8f0); overflow: hidden; }
+    .work-fill { height: 100%; border-radius: 999px; min-width: 2px; }
+    .work-val {
+      font-size: 11.5px; text-align: right; white-space: nowrap;
+      font-variant-numeric: tabular-nums; color: var(--muted-foreground, #64748b);
+    }
+    .today-dot {
+      display: inline-block; width: 6px; height: 6px; border-radius: 999px;
+      background: var(--chart-2, #10b981); margin-right: 4px; vertical-align: middle;
+    }
+    @media (max-width: 560px) {
+      .work-row { grid-template-columns: 86px minmax(50px, 1fr) 104px; gap: 6px; }
+      .work-name { font-size: 11.5px; }
+      .work-val { font-size: 11px; }
+    }
+
+    /* Slots */
+    .slot-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 820px) { .slot-grid { grid-template-columns: 1fr; } }
+    .slot-card {
+      border: 1px solid var(--border, #e2e8f0); border-radius: var(--radius, 10px);
+      padding: 12px; background: var(--card, #ffffff); min-width: 0;
+    }
+    .slot-title { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 13px; font-weight: 700; margin-bottom: 10px; }
+    .slot-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .slot-stat-label { font-size: 11px; color: var(--muted-foreground, #64748b); }
+    .slot-stat-val { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .slot-foot { margin-top: 9px; font-size: 11.5px; line-height: 1.55; color: var(--muted-foreground, #64748b); }
+    .format-strip {
+      margin-top: 12px; padding: 10px 12px; border-radius: var(--radius, 10px);
+      background: var(--secondary, #f1f5f9); color: var(--secondary-foreground, #334155);
+      font-size: 12px; line-height: 1.6; display: flex; flex-wrap: wrap; gap: 4px 8px;
+    }
+    .format-strip strong { color: var(--foreground, #0f172a); }
+    .format-strip .sep { color: var(--muted-foreground, #94a3b8); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 760px; }
+    th, td { padding: 8px 9px; border-bottom: 1px solid var(--border, #e2e8f0); text-align: left; vertical-align: top; }
+    th {
+      font-size: 11.5px; color: var(--muted-foreground, #64748b); font-weight: 600;
+      background: var(--secondary, #f1f5f9); white-space: nowrap;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .work-title { display: block; font-weight: 600; line-height: 1.4; }
+    .work-meta { display: block; margin-top: 3px; font-size: 11px; line-height: 1.5; color: var(--muted-foreground, #64748b); }
+    .tag {
+      display: inline-block; padding: 1px 6px; border-radius: 4px;
+      font-size: 10.5px; font-weight: 600; border: 1px solid var(--border, #e2e8f0);
+      white-space: nowrap;
+    }
+    .tag-art { border-color: var(--chart-1, #2563eb); color: var(--foreground, #0f172a); }
+    .tag-wtt { border-color: var(--chart-3, #8b5cf6); color: var(--foreground, #0f172a); }
+    .table-hint { margin-top: 8px; font-size: 11.5px; color: var(--muted-foreground, #64748b); line-height: 1.55; }
+
+    /* Plan */
+    .plan-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 820px) { .plan-grid { grid-template-columns: 1fr; } }
+    .plan-card {
+      border: 1px solid var(--border, #e2e8f0); border-radius: var(--radius, 10px);
+      padding: 12px; background: var(--card, #ffffff); min-width: 0;
+    }
+    .plan-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; align-items: center; }
+    .plan-time { font-size: 11.5px; font-weight: 700; color: var(--muted-foreground, #64748b); }
+    .plan-title { margin: 7px 0 4px; font-size: 13px; font-weight: 700; line-height: 1.45; }
+    .plan-desc { font-size: 11.5px; color: var(--muted-foreground, #64748b); line-height: 1.55; }
+
+    /* Notes */
+    .alert-box {
+      border: 1px solid var(--chart-4, #f59e0b); border-radius: var(--radius, 10px);
+      padding: 12px 14px; background: var(--card, #ffffff); margin-bottom: 12px;
+    }
+    .alert-title { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+    .notes-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 820px) { .notes-grid { grid-template-columns: 1fr; } }
+    .note-card {
+      border: 1px solid var(--border, #e2e8f0); border-radius: var(--radius, 10px);
+      padding: 12px; background: var(--card, #ffffff); min-width: 0;
+    }
+    .note-card h4 { margin: 0 0 7px; font-size: 13px; font-weight: 700; }
+    .note-list {
+      margin: 0; padding-left: 17px; font-size: 12px; line-height: 1.65;
+      color: var(--muted-foreground, #64748b);
+    }
+    .note-list li { margin-bottom: 5px; }
+    .note-list li:last-child { margin-bottom: 0; }
+    .note-list strong { color: var(--foreground, #0f172a); }
+    code {
+      font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+      font-size: 11px; background: var(--muted, #e2e8f0); color: var(--foreground, #0f172a);
+      padding: 1px 4px; border-radius: 4px;
+    }
+    .footer-note { text-align: center; font-size: 11.5px; color: var(--muted-foreground, #64748b); padding: 4px 0 8px; line-height: 1.6; }
+    @media (max-width: 560px) {
+      .panel { padding: 14px; }
+      .brand-title { font-size: 19px; }
+      .goal-pct { font-size: 31px; }
+      th, td { padding: 7px; }
+      .charts-grid { gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="board">
+
+    <!-- 顶部：账号 + 日期 + 数据截止 -->
+    <section class="panel header-panel">
+      <div>
+        <h1 class="brand-title">小满的生活笔记 <span class="badge badge-primary">今日头条</span></h1>
+        <p class="subtitle">2026-12-23 周三 · 正式接手 Day 5 ｜ 时段测试 Day 4/7 ｜ 本看板于 12-24 00:30（北京时间）补做，12-24 14:36 按第二次补采更新</p>
+        <p class="subtitle">数据截止：<strong>raw-2026-12-23.md（12-23 23:55–12-24 00:40 首采 + 12-24 14:22–14:36 补采：日级汇总与 12-22/12-23 24h 节点）</strong>；发布记录 12-23 23:29（晚图文）</p>
+      </div>
+      <div class="meta-badges">
+        <span class="badge badge-ok">raw 已落盘（12-23 补采）</span>
+        <span class="badge badge-ok">成长作者 · 7 项权益</span>
+        <span class="badge">7 天时段测试进行中</span>
+        <span class="badge badge-ok">12-23 日级汇总已更新</span>
+      </div>
+    </section>
+
+    <!-- KPI 卡片 -->
+    <section class="kpi-grid" aria-label="今日核心指标">
+      <div class="kpi-card">
+        <div class="kpi-label">今日发布</div>
+        <div class="kpi-value">4 <span class="unit">篇</span></div>
+        <div class="kpi-sub">图文 2 · 微头条 2 ｜ 全部已发布｜晚图文 23:19 补发</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">今日阅读 / 展现（自然日）</div>
+        <div class="kpi-value">6<span class="slash">/</span>1827 <span class="unit">日级</span></div>
+        <div class="kpi-sub">12-23 日级汇总；四条新发单篇快照合计 182 展 / 4 读</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">粉丝总数</div>
+        <div class="kpi-value">0 <span class="unit">人</span></div>
+        <div class="kpi-sub">12-23 粉丝总数 0、活跃 0、掉粉 0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">今日涨粉</div>
+        <div class="kpi-value">0 <span class="unit">人</span></div>
+        <div class="kpi-sub">12-23 涨粉 0、掉粉 0、粉丝变化 0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">今日收益</div>
+        <div class="kpi-value">0 <span class="unit">元</span></div>
+        <div class="kpi-sub">昨日收益 0 元（更新中）｜累计 0 元、可提现 0 元</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">累计作品数</div>
+        <div class="kpi-value">17 <span class="unit">篇</span></div>
+        <div class="kpi-sub">图文 9 · 微头条 8 ｜ 今日 +4</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">收益进度 vs 目标（¥100/天）</div>
+        <div class="kpi-value">0.0%</div>
+        <div class="kpi-sub">累计 0 元；12-23 创作收益明细待更新，不推算</div>
+      </div>
+    </section>
+
+    <!-- 收益进度 vs 目标 -->
+    <section class="panel">
+      <div class="section-head">
+        <h2 class="section-title"><span class="section-dot" style="background:var(--chart-2,#10b981);"></span>收益进度 vs 目标（日收益 100 元 + W1 冷启动对照）</h2>
+        <span class="section-note">12-23 日级已更新：阅读 6、粉丝 0、收益 0 元（更新中）；不编造</span>
+      </div>
+      <div class="goal-grid">
+        <div class="goal-hero">
+          <div class="goal-top-row">
+            <div>
+              <div class="goal-label">日收益 100 元目标达成率（已见口径）</div>
+              <div class="goal-pct">0.0% <span class="goal-pct-note">（12-23 收益明细更新中）</span></div>
+            </div>
+            <div class="goal-target">已见：<strong>¥0.00 / ¥100.00</strong></div>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="日收益目标完成度 0%">
+            <div class="progress-fill" style="width:0%;background:var(--chart-4,#f59e0b);"></div>
+          </div>
+          <div class="goal-text">
+            距日收益 100 元目标还差 <strong>¥100.00/天</strong>。截至 12-24 14:36 补采，账户累计收益 0 元、可提现 0 元、提现明细暂无数据，12-23 创作收益明细仍「待更新」。W1（12-19–25）已发 <strong>17 篇</strong>（目标 13 篇，超额 4 篇），累计阅读 <strong>26</strong>、涨粉 0、收益 0，冷启动仍未破零；12-23 日级汇总展现 1,827、阅读 6，四条新发单篇快照合计 182 展 / 4 读，晚图文 23:19 才补发。
+          </div>
+        </div>
+        <div class="goal-metrics">
+          <div class="mini-goal">
+            <div class="mini-goal-head">
+              <span>W1 发文进度（12-19–25）</span>
+              <span class="mini-goal-num">17 / 13 篇</span>
+            </div>
+            <div class="mini-bar"><span style="width:100%;background:var(--chart-2,#10b981);"></span></div>
+            <div class="mini-goal-sub">图文 9 + 微头条 8 ｜ 已超额 4 篇（内容量目标完成）</div>
+          </div>
+          <div class="mini-goal">
+            <div class="mini-goal-head">
+              <span>W1 累计阅读目标</span>
+              <span class="mini-goal-num">26 / 3,000+</span>
+            </div>
+            <div class="mini-bar"><span style="width:0.9%;background:var(--chart-1,#2563eb);"></span></div>
+            <div class="mini-goal-sub">首页总阅读 26（12-17–12-23 日读合计 0+0+2+4+3+11+6）</div>
+          </div>
+          <div class="mini-goal">
+            <div class="mini-goal-head">
+              <span>W1 自然涨粉目标</span>
+              <span class="mini-goal-num">0 / 20–50</span>
+            </div>
+            <div class="mini-bar"><span style="width:0%;background:var(--chart-3,#8b5cf6);"></span></div>
+            <div class="mini-goal-sub">12-22、12-23 涨粉均为 0；近 7 天可查日增均为 0</div>
+          </div>
+          <div class="mini-goal">
+            <div class="mini-goal-head">
+              <span>W1 首周收益目标</span>
+              <span class="mini-goal-num">0 / 5–20 元</span>
+            </div>
+            <div class="mini-bar"><span style="width:0%;background:var(--chart-4,#f59e0b);"></span></div>
+            <div class="mini-goal-sub">累计/可提现 0 元；12-23 收益明细待更新｜即梦 12-26 六图生成后余 81 分（长期至 2027-01-20）</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 近 7 天阅读 / 展现趋势 -->
+    <section class="panel">
+      <div class="section-head">
+        <h2 class="section-title"><span class="section-dot"></span>近 7 天阅读 / 展现趋势（自然日口径）</h2>
+        <span class="section-note">12-17 至 12-23 均为后台自然日数据（12-22、12-23 经 12-24 14:22–14:36 补采更新）</span>
+      </div>
+      <div class="charts-grid">
+        <div class="chart-box">
+          <div class="chart-subtitle">
+            <span>日展现量（0–2000）</span>
+            <span class="badge badge-primary">12-23：1827</span>
+          </div>
+          <div class="bar-chart" role="img" aria-label="近7天展现量柱状图：12-17至12-18为0，12-19为6，12-20为117，12-21为189，12-22为618，12-23为1827">
+            <div class="bar-col">
+              <div class="bar-area"><div class="bar-fill" style="height:0%;"><span class="bar-val">0</span></div></div>
+              <div class="bar-label">12/17</div>
+            </div>
+            <div class="bar-col">
+              <div class="bar-area"><div class="bar-fill" style="height:0%;"><span class="bar-val">0</span></div></div>
+              <div class="bar-label">12/18</div>
+            </div>
+            <div class="bar-col">
+              <div class="bar-area"><div class="bar-fill" style="height:0.3%;"><span class="bar-val">6</span></div></div>
+              <div class="bar-label">12/19</div>
+            </div>
+            <div class="bar-col">
+              <div class="bar-area"><div class="bar-fill" style="height:5.9%;"><span class="bar-val">117</span></div></div>
+              <div class="bar-label">12/20</div>
+            </div>
+            <div class="bar-col">
+              <div class="bar-area"><div class="bar-fill" style="height:9.5%;"><span class="bar-val">189</span></div></div>
+              <div class="bar-label">12/21</div>
+            </div>
+            <div class="bar-col">
+              <div class="bar-area"><div class="bar-fill" style="height:30.9%;"><span class="bar-val">618</span></div></div>
+              <div class="bar-label">12/22</div>
+            </div>
+            <div class="bar-col">
+              <div class="bar-area"><div class="bar-fill" style="height:91.4%;"><span class="bar-val">1827</span></div></div>
+              <div class="bar-label is-today">12/23</div>
+            </div>
+          </div>
+          <div class="chart-foot">12-22 为 618 展 / 11 读 / 2 赞 / 0 评；12-23 日级汇总展现 <strong>1,827</strong>、阅读 6、点赞 0、评论 0（12-24 14:36 补采更新）；12-23 四条新发单篇快照合计 182 展 / 4 读，日级汇总含全号 17 篇当日增量，口径不同不混用。</div>
+        </div>
+
+        <div class="chart-box">
+          <div class="chart-subtitle">
+            <span>日阅读量（0–12，折线）</span>
+            <span class="badge badge-primary">12-23：6</span>
+          </div>
+          <svg viewBox="0 0 360 140" width="100%" role="img" aria-label="近7天阅读量折线图：12-17至12-18为0，12-19为2，12-20为4，12-21为3，12-22为11，12-23为6">
+            <line x1="22" y1="24" x2="350" y2="24" stroke="var(--border,#e2e8f0)" stroke-width="1" stroke-dasharray="3 3" />
+            <line x1="22" y1="64" x2="350" y2="64" stroke="var(--border,#e2e8f0)" stroke-width="1" stroke-dasharray="3 3" />
+            <line x1="22" y1="104" x2="350" y2="104" stroke="var(--border,#cbd5e1)" stroke-width="1.2" />
+            <text x="18" y="28" text-anchor="end" font-size="10.5" fill="var(--muted-foreground,#64748b)">12</text>
+            <text x="18" y="68" text-anchor="end" font-size="10.5" fill="var(--muted-foreground,#64748b)">6</text>
+            <text x="18" y="108" text-anchor="end" font-size="10.5" fill="var(--muted-foreground,#64748b)">0</text>
+
+            <polyline points="28,104 79.3,104 130.7,90.7 182,77.3 233.3,84 284.7,30.7 336,64" fill="none" stroke="var(--chart-2,#10b981)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="28" cy="104" r="3.5" fill="var(--chart-2,#10b981)" />
+            <circle cx="79.3" cy="104" r="3.5" fill="var(--chart-2,#10b981)" />
+            <circle cx="130.7" cy="90.7" r="4.5" fill="var(--card,#ffffff)" stroke="var(--chart-2,#10b981)" stroke-width="2.5" />
+            <circle cx="182" cy="77.3" r="4.5" fill="var(--card,#ffffff)" stroke="var(--chart-2,#10b981)" stroke-width="2.5" />
+            <circle cx="233.3" cy="84" r="4.5" fill="var(--card,#ffffff)" stroke="var(--chart-2,#10b981)" stroke-width="2.5" />
+            <circle cx="284.7" cy="30.7" r="4.5" fill="var(--card,#ffffff)" stroke="var(--chart-2,#10b981)" stroke-width="2.5" />
+            <circle cx="336" cy="64" r="4.5" fill="var(--card,#ffffff)" stroke="var(--chart-2,#10b981)" stroke-width="2.5" />
+
+            <text x="28" y="96" text-anchor="middle" font-size="11" font-weight="600" fill="var(--foreground,#0f172a)">0</text>
+            <text x="79.3" y="96" text-anchor="middle" font-size="11" font-weight="600" fill="var(--foreground,#0f172a)">0</text>
+            <text x="130.7" y="82" text-anchor="middle" font-size="11" font-weight="700" fill="var(--foreground,#0f172a)">2</text>
+            <text x="182" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="var(--foreground,#0f172a)">4</text>
+            <text x="233.3" y="75" text-anchor="middle" font-size="11" font-weight="700" fill="var(--foreground,#0f172a)">3</text>
+            <text x="284.7" y="22" text-anchor="middle" font-size="11" font-weight="700" fill="var(--foreground,#0f172a)">11</text>
+            <text x="336" y="55" text-anchor="middle" font-size="11" font-weight="700" fill="var(--foreground,#0f172a)">6</text>
+
+            <text x="28" y="126" text-anchor="middle" font-size="10.5" fill="var(--muted-foreground,#64748b)">17</text>
+            <text x="79.3" y="126" text-anchor="middle" font-size="10.5" fill="var(--muted-foreground,#64748b)">18</text>
+            <text x="130.7" y="126" text-anchor="middle" font-size="10.5" fill="var(--muted-foreground,#64748b)">19</text>
+            <text x="182" y="126" text-anchor="middle" font-size="10.5" fill="var(--muted-foreground,#64748b)">20</text>
+            <text x="233.3" y="126" text-anchor="middle" font-size="10.5" fill="var(--muted-foreground,#64748b)">21</text>
+            <text x="284.7" y="126" text-anchor="middle" font-size="10.5" fill="var(--muted-foreground,#64748b)">22</text>
+            <text x="336" y="126" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--foreground,#0f172a)">23</text>
+          </svg>
+          <div class="chart-foot">12-22 阅读 11；12-23 阅读 6（日级补采）；12-23 四条新发单篇快照合计 4 读，仅作参考；趋势为自然日口径。</div>
+        </div>
+      </div>
+      <div class="chart-foot" style="margin-top:10px;"><strong>近 7 天每日发布篇数（按发布记录，可靠）：</strong>12-17 0、12-18 0、12-19 1、12-20 4、12-21 4、12-22 4、12-23 4；12-23 为时段测试 Day 4/7，连续 4 天保持每日 4 篇。</div>
+    </section>
+
+    <!-- 近 7 天粉丝增长 & 收益走势 -->
+    <section class="panel">
+      <div class="section-head">
+        <h2 class="section-title"><span class="section-dot" style="background:var(--chart-3,#8b5cf6);"></span>近 7 天粉丝增长 &amp; 收益走势</h2>
+        <span class="section-note">冷启动尚未破零；12-22、12-23 每日净增与收益均为 0</span>
+      </div>
+      <div class="charts-grid">
+        <div class="chart-box">
+          <div class="chart-subtitle">
+            <span>粉丝每日净增（12-17 至 12-23）</span>
+            <span class="badge">可查日增全为 0</span>
+          </div>
+          <svg viewBox="0 0 360 84" width="100%" role="img" aria-label="近7天粉丝增长：12-17至12-23每日净增均为0">
+            <line x1="16" y1="42" x2="348" y2="42" stroke="var(--border,#cbd5e1)" stroke-width="1.5" stroke-dasharray="4 3" />
+            <text x="14" y="15" font-size="10.5" fill="var(--muted-foreground,#64748b)">12-17 至 12-23 每日净增均为 0</text>
+            <circle cx="28" cy="42" r="3" fill="var(--chart-3,#8b5cf6)" />
+            <circle cx="79.3" cy="42" r="3" fill="var(--chart-3,#8b5cf6)" />
+            <circle cx="130.7" cy="42" r="3" fill="var(--chart-3,#8b5cf6)" />
+            <circle cx="182" cy="42" r="3" fill="var(--chart-3,#8b5cf6)" />
+            <circle cx="233.3" cy="42" r="3" fill="var(--chart-3,#8b5cf6)" />
+            <circle cx="284.7" cy="42" r="3" fill="var(--chart-3,#8b5cf6)" />
+            <circle cx="336" cy="42" r="3" fill="var(--chart-3,#8b5cf6)" />
+            <text x="284.7" y="31" text-anchor="middle" font-size="11" font-weight="600" fill="var(--foreground,#0f172a)">0</text>
+            <text x="336" y="31" text-anchor="middle" font-size="11" font-weight="600" fill="var(--foreground,#0f172a)">0</text>
+            <text x="28" y="68" text-anchor="middle" font-size="10.5" fill="var(--muted-foreground,#64748b)">17</text>
+            <text x="79.3" y="68" text-anchor="middle" font-size="10.5" fill="var(--muted-foreground,#64748b)">18</text>
+            <text x="130.7" y="68" text-anchor="middle" font-size="10.5" fill="var(--muted-foreground,#64748b)">19</text>
+            <text x="182" y="68" text-anchor="middle" font-size="10.5" fill="var(--muted-foreground,#64748b)">20</text>
+            <text x="233.3" y="68" text-anchor="middle" font-size="10.5" fill="var(--muted-foreground,#64748b)">21</text>
+            <text x="284.7" y="68" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--foreground,#0f172a)">22*</text>
+            <text x="336" y="68" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--foreground,#0f172a)">23</text>
+          </svg>
+          <div class="chart-foot">总粉丝 0、活跃粉丝 0（占比 0.00%）；12-17 至 12-23 每日净增均为 0（12-23 涨粉 0、掉粉 0、粉丝变化 0）。</div>
+        </div>
+
+        <div class="chart-box">
+          <div class="chart-subtitle">
+            <span>创作收益（元 / 日）</span>
+            <span class="badge badge-warn">待首笔收益</span>
+          </div>
+          <svg viewBox="0 0 360 84" width="100%" role="img" aria-label="近7天创作收益：12-17至12-23每日均为0元">
+            <line x1="16" y1="42" x2="348" y2="42" stroke="var(--border,#cbd5e1)" stroke-width="1.5" stroke-dasharray="4 3" />
+            <text x="14" y="15" font-size="10.5" fill="var(--muted-foreground,#64748b)">12-17 至 12-23 每日 0.00 元 · 12-23 收益明细更新中</text>
+            <circle cx="28" cy="42" r="3" fill="var(--chart-4,#f59e0b)" />
+            <circle cx="79.3" cy="42" r="3" fill="var(--chart-4,#f59e0b)" />
+            <circle cx="130.7" cy="42" r="3" fill="var(--chart-4,#f59e0b)" />
+            <circle cx="182" cy="42" r="3" fill="var(--chart-4,#f59e0b)" />
+            <circle cx="233.3" cy="42" r="3" fill="var(--chart-4,#f59e0b)" />
+            <circle cx="284.7" cy="42" r="3" fill="var(--chart-4,#f59e0b)" />
+            <circle cx="336" cy="42" r="3" fill="var(--chart-4,#f59e0b)" />
+            <text x="284.7" y="31" text-anchor="middle" font-size="11" font-weight="600" fill="var(--foreground,#0f172a)">0</text>
+            <text x="336" y="31" text-anchor="middle" font-size="11" font-weight="600" fill="var(--foreground,#0f172a)">0</text>
+            <text x="28" y="68" text-anchor="middle" font-size="10.5" fill="var(--muted-foreground,#64748b)">17</text>
+            <text x="79.3" y="68" text-anchor="middle" font-size="10.5" fill="var(--muted-foreground,#64748b)">18</text>
+            <text x="130.7" y="68" text-anchor="middle" font-size="10.5" fill="var(--muted-foreground,#64748b)">19</text>
+            <text x="182" y="68" text-anchor="middle" font-size="10.5" fill="var(--muted-foreground,#64748b)">20</text>
+            <text x="233.3" y="68" text-anchor="middle" font-size="10.5" fill="var(--muted-foreground,#64748b)">21</text>
+            <text x="284.7" y="68" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--foreground,#0f172a)">22*</text>
+            <text x="336" y="68" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--foreground,#0f172a)">23</text>
+          </svg>
+          <div class="chart-foot">12-17 至 12-23 每日 0.00 元（12-23 创作收益明细仍「更新中/待更新」）；累计 0.00 元、可提现 0.00 元。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 各作品数据对比 -->
+    <section class="panel">
+      <div class="section-head">
+        <h2 class="section-title"><span class="section-dot" style="background:var(--chart-4,#f59e0b);"></span>各作品数据对比（17 篇 · 混合快照）</h2>
+        <span class="section-note">按已见展现降序 · 蓝 = 图文，紫 = 微头条 · 绿点 = 12-23 新发 · 非同一时点，仅作快照对比</span>
+      </div>
+      <div class="work-bars">
+        <div class="work-row" title="灶台上只有几颗油点，怎么越擦越黏？｜12-22 18:16 晚图文（12-24 14:36 补采，44h）">
+          <div class="work-name">灶台去油垢</div>
+          <div class="work-track"><div class="work-fill" style="width:100%;background:var(--chart-1,#2563eb);"></div></div>
+          <div class="work-val">2181 展 · 1 读</div>
+        </div>
+        <div class="work-row" title="煮饺子总破皮、粘成团？从下锅到装盘，留意这4个细节｜12-21 08:16 早图文">
+          <div class="work-name">煮饺子</div>
+          <div class="work-track"><div class="work-fill" style="width:8.9%;background:var(--chart-1,#2563eb);"></div></div>
+          <div class="work-val">193 展 · 3 读</div>
+        </div>
+        <div class="work-row" title="冬天电费莫名变高？改掉这4个电器习惯，每月少花不少冤枉钱｜12-20 11:19 早图文（补发）">
+          <div class="work-name">冬季电费</div>
+          <div class="work-track"><div class="work-fill" style="width:5.5%;background:var(--chart-1,#2563eb);"></div></div>
+          <div class="work-val">121 展 · 3 读</div>
+        </div>
+        <div class="work-row" title="葱姜蒜买回家总发芽发霉？记住这3个保存法，放半个月照样新鲜｜12-20 18:14 晚图文">
+          <div class="work-name">葱姜蒜</div>
+          <div class="work-track"><div class="work-fill" style="width:4.4%;background:var(--chart-1,#2563eb);"></div></div>
+          <div class="work-val">97 展 · 0 读</div>
+        </div>
+        <div class="work-row" title="保温杯能装柠檬水吗？这4类饮品，装杯前多看一眼｜12-21 18:16 晚图文">
+          <div class="work-name">保温杯</div>
+          <div class="work-track"><div class="work-fill" style="width:4.3%;background:var(--chart-1,#2563eb);"></div></div>
+          <div class="work-val">94 展 · 4 读</div>
+        </div>
+        <div class="work-row" title="摸门把手被电了一下，怎么再碰就没事了？｜12-22 08:33 早图文（12-24 14:36 补采，53h56m）">
+          <div class="work-name">摸门把手</div>
+          <div class="work-track"><div class="work-fill" style="width:4.2%;background:var(--chart-1,#2563eb);"></div></div>
+          <div class="work-val">91 展 · 3 读</div>
+        </div>
+        <div class="work-row" title="羽绒服领口袖口脏了别整件洗，用家里常见小物4步清理干净不跑绒｜12-19 19:38 晚图文">
+          <div class="work-name">羽绒服</div>
+          <div class="work-track"><div class="work-fill" style="width:3.5%;background:var(--chart-1,#2563eb);"></div></div>
+          <div class="work-val">77 展 · 3 读</div>
+        </div>
+        <div class="work-row" title="冰箱打开总有味，青菜放两天就蔫？换一下层板顺序就清爽｜12-23 07:48 早图文（12-24 14:34 补采）">
+          <div class="work-name"><span class="today-dot"></span>冰箱分区</div>
+          <div class="work-track"><div class="work-fill" style="width:2.8%;background:var(--chart-1,#2563eb);"></div></div>
+          <div class="work-val">62 展 · 1 读</div>
+        </div>
+        <div class="work-row" title="刚进暖气房，眼镜白茫茫一片，伸手接快递，差点接了个空。｜12-22 10:17 早微头条（12-24 14:36 补采，52h18m）">
+          <div class="work-name">眼镜防起雾</div>
+          <div class="work-track"><div class="work-fill" style="width:2.6%;background:var(--chart-3,#8b5cf6);"></div></div>
+          <div class="work-val">57 展 · 2 读</div>
+        </div>
+        <div class="work-row" title="毛衣肩上顶出俩小尖角，穿上还得拿手往下按。｜12-22 17:11 午微头条（补发，45h23m 补采）">
+          <div class="work-name">毛衣防鼓包</div>
+          <div class="work-track"><div class="work-fill" style="width:2.4%;background:var(--chart-3,#8b5cf6);"></div></div>
+          <div class="work-val">53 展 · 2 读</div>
+        </div>
+        <div class="work-row" title="晒被子别拍打｜12-20 12:50 午微头条">
+          <div class="work-name">晒被子</div>
+          <div class="work-track"><div class="work-fill" style="width:2.4%;background:var(--chart-3,#8b5cf6);"></div></div>
+          <div class="work-val">52 展 · 2 读</div>
+        </div>
+        <div class="work-row" title="冻饺子粘一起别硬掰｜12-21 10:10 早微头条">
+          <div class="work-name">冻饺子</div>
+          <div class="work-track"><div class="work-fill" style="width:2.4%;background:var(--chart-3,#8b5cf6);"></div></div>
+          <div class="work-val">52 展 · 0 读</div>
+        </div>
+        <div class="work-row" title="换了厚袜子，出门脚还是冷？穿好鞋，先试试脚趾能不能动一动。｜12-21 12:14 午微头条">
+          <div class="work-name">厚袜子</div>
+          <div class="work-track"><div class="work-fill" style="width:2.3%;background:var(--chart-3,#8b5cf6);"></div></div>
+          <div class="work-val">51 展 · 1 读</div>
+        </div>
+        <div class="work-row" title="燃气灶2个顺手省气细节｜12-20 11:39 早微头条（补发）">
+          <div class="work-name">燃气灶</div>
+          <div class="work-track"><div class="work-fill" style="width:2.2%;background:var(--chart-3,#8b5cf6);"></div></div>
+          <div class="work-val">47 展 · 0 读</div>
+        </div>
+        <div class="work-row" title="大米别贴墙靠灶放，做好这两点少受潮长虫｜12-23 10:12 早微头条（12-24 14:33 补采）">
+          <div class="work-name"><span class="today-dot"></span>大米防潮</div>
+          <div class="work-track"><div class="work-fill" style="width:1.9%;background:var(--chart-3,#8b5cf6);"></div></div>
+          <div class="work-val">42 展 · 1 读</div>
+        </div>
+        <div class="work-row" title="灶火拧到底反而不快？冬天燃气费悄悄涨，留心这几个顺手细节｜12-23 23:19 晚图文（补发，15h 快照）">
+          <div class="work-name"><span class="today-dot"></span>燃气省气</div>
+          <div class="work-track"><div class="work-fill" style="width:1.9%;background:var(--chart-1,#2563eb);"></div></div>
+          <div class="work-val">42 展 · 1 读</div>
+        </div>
+        <div class="work-row" title="冬天户外手机掉电快，进屋先别急着插充电器｜12-23 12:13 午微头条（12-24 14:32 补采）">
+          <div class="work-name"><span class="today-dot"></span>手机掉电</div>
+          <div class="work-track"><div class="work-fill" style="width:1.7%;background:var(--chart-3,#8b5cf6);"></div></div>
+          <div class="work-val">36 展 · 1 读</div>
+        </div>
+      </div>
+      <div class="chart-foot">口径：<strong>12-22、12-23 共 8 篇为 12-24 14:22–14:36 补采快照（12-22 四篇距发布 44–54 小时、12-23 晚图文约 15h，非严格 24h）；其余 9 篇仍为 12-23 23:55–12-24 00:40 首采快照</strong>。各篇上线时长不同，仅作快照对比；推荐量后台未单列，统一记 —。灶台去油垢 2,181 展为全账号最高，但点击率 0%、阅读 1，推荐给量而点击承接弱。</div>
+
+      <div class="section-head" style="margin-top:16px;margin-bottom:0;">
+        <h2 class="section-title" style="font-size:13.5px;"><span class="section-dot" style="background:var(--chart-1,#2563eb);"></span>各作品对比表（17 篇）</h2>
+        <span class="section-note">手机端可左右滑动查看完整表格</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>作品</th>
+              <th>体裁 / 栏目</th>
+              <th>发布时间（时段）</th>
+              <th class="num">展现</th>
+              <th class="num">阅读</th>
+              <th class="num">点击率</th>
+              <th class="num">赞 / 评</th>
+              <th>数据口径</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><a class="work-title" href="https://www.toutiao.com/article/7722067217503814184/" target="_blank" rel="noopener">灶台上只有几颗油点，怎么越擦越黏？</a></td>
+              <td><span class="tag tag-art">图文</span> 【家务省力招】</td>
+              <td>12-22 18:16（晚）</td>
+              <td class="num">2181</td>
+              <td class="num">1</td>
+              <td class="num">0%</td>
+              <td class="num">0 / 0</td>
+              <td>12-24 补采（44h）</td>
+            </tr>
+            <tr>
+              <td><a class="work-title" href="https://www.toutiao.com/article/7721203013457314304/" target="_blank" rel="noopener">冬天电费莫名变高？改掉这4个电器习惯，每月少花不少冤枉钱</a></td>
+              <td><span class="tag tag-art">图文</span> 【居家省钱账】</td>
+              <td>12-20 11:19（早补）</td>
+              <td class="num">121</td>
+              <td class="num">3</td>
+              <td class="num">2.5%</td>
+              <td class="num">1 / 0</td>
+              <td>12-23 补采</td>
+            </tr>
+            <tr>
+              <td><a class="work-title" href="https://www.toutiao.com/article/7721533948652454463/" target="_blank" rel="noopener">煮饺子总破皮、粘成团？从下锅到装盘，留意这4个细节</a></td>
+              <td><span class="tag tag-art">图文</span> 【厨房顺手课】</td>
+              <td>12-21 08:16（早）</td>
+              <td class="num">193</td>
+              <td class="num">3</td>
+              <td class="num">1.6%</td>
+              <td class="num">1 / 0</td>
+              <td>12-23 补采</td>
+            </tr>
+            <tr>
+              <td><a class="work-title" href="https://www.toutiao.com/item/7720935987416760841/" target="_blank" rel="noopener">羽绒服领口袖口脏了别整件洗，用家里常见小物4步清理干净不跑绒</a></td>
+              <td><span class="tag tag-art">图文</span> 【家务省力招】</td>
+              <td>12-19 19:38（晚）</td>
+              <td class="num">77</td>
+              <td class="num">3</td>
+              <td class="num">3.9%</td>
+              <td class="num">1 / 0</td>
+              <td>12-23 补采</td>
+            </tr>
+            <tr>
+              <td><a class="work-title" href="https://www.toutiao.com/article/7721324813494583823/" target="_blank" rel="noopener">葱姜蒜买回家总发芽发霉？记住这3个保存法，放半个月照样新鲜</a></td>
+              <td><span class="tag tag-art">图文</span> 【厨房顺手课】</td>
+              <td>12-20 18:14（晚）</td>
+              <td class="num">97</td>
+              <td class="num">0</td>
+              <td class="num">0%</td>
+              <td class="num">1 / 0</td>
+              <td>12-23 补采</td>
+            </tr>
+            <tr>
+              <td><a class="work-title" href="https://www.toutiao.com/article/7721696208447832639/" target="_blank" rel="noopener">保温杯能装柠檬水吗？这4类饮品，装杯前多看一眼</a></td>
+              <td><span class="tag tag-art">图文</span> 【生活冷常识】</td>
+              <td>12-21 18:16（晚）</td>
+              <td class="num">94</td>
+              <td class="num">4</td>
+              <td class="num">4.3%</td>
+              <td class="num">1 / 0</td>
+              <td>12-23 补采</td>
+            </tr>
+            <tr>
+              <td><a class="work-title" href="https://www.toutiao.com/w/1885069352449036/" target="_blank" rel="noopener">晒被子别拍打</a></td>
+              <td><span class="tag tag-wtt">微头条</span> 【生活冷常识】</td>
+              <td>12-20 12:50（午）</td>
+              <td class="num">52</td>
+              <td class="num">2</td>
+              <td class="num">3.8%</td>
+              <td class="num">1 / 0</td>
+              <td>12-23 补采</td>
+            </tr>
+            <tr>
+              <td><a class="work-title" href="https://www.toutiao.com/w/1885064906555404/" target="_blank" rel="noopener">燃气灶2个顺手省气细节</a></td>
+              <td><span class="tag tag-wtt">微头条</span> 【居家省钱账】</td>
+              <td>12-20 11:39（早补）</td>
+              <td class="num">47</td>
+              <td class="num">0</td>
+              <td class="num">0%</td>
+              <td class="num">1 / 0</td>
+              <td>12-23 补采</td>
+            </tr>
+            <tr>
+              <td><a class="work-title" href="https://www.toutiao.com/article/7721916247369302543/" target="_blank" rel="noopener">摸门把手被电了一下，怎么再碰就没事了？</a></td>
+              <td><span class="tag tag-art">图文</span> 【生活冷常识】</td>
+              <td>12-22 08:33（早）</td>
+              <td class="num">91</td>
+              <td class="num">3</td>
+              <td class="num">3.3%</td>
+              <td class="num">1 / 0</td>
+              <td>12-24 补采（53h56m）</td>
+            </tr>
+            <tr>
+              <td><a class="work-title" href="https://www.toutiao.com/w/1885149878829123/" target="_blank" rel="noopener">冻饺子粘一起别硬掰</a></td>
+              <td><span class="tag tag-wtt">微头条</span> 【厨房顺手课】</td>
+              <td>12-21 10:10（早）</td>
+              <td class="num">52</td>
+              <td class="num">0</td>
+              <td class="num">0%</td>
+              <td class="num">1 / 1*</td>
+              <td>12-23 补采</td>
+            </tr>
+            <tr>
+              <td><a class="work-title" href="https://www.toutiao.com/w/1885157703297031/" target="_blank" rel="noopener">换了厚袜子，出门脚还是冷？穿好鞋，先试试脚趾能不能动一动。</a></td>
+              <td><span class="tag tag-wtt">微头条</span> 【生活冷常识】</td>
+              <td>12-21 12:14（午）</td>
+              <td class="num">51</td>
+              <td class="num">1</td>
+              <td class="num">2.0%</td>
+              <td class="num">1 / 0</td>
+              <td>12-23 补采</td>
+            </tr>
+            <tr>
+              <td><a class="work-title" href="https://www.toutiao.com/w/1885240893758732/" target="_blank" rel="noopener">刚进暖气房，眼镜白茫茫一片，伸手接快递，差点接了个空。</a></td>
+              <td><span class="tag tag-wtt">微头条</span> 【家务省力招】</td>
+              <td>12-22 10:17（早）</td>
+              <td class="num">57</td>
+              <td class="num">2</td>
+              <td class="num">3.5%</td>
+              <td class="num">1 / 0</td>
+              <td>12-24 补采（52h18m）</td>
+            </tr>
+            <tr>
+              <td><a class="work-title" href="https://www.toutiao.com/w/1885331182208000/" target="_blank" rel="noopener">大米别贴墙靠灶放，做好这两点少受潮长虫</a></td>
+              <td><span class="tag tag-wtt">微头条</span> 【厨房顺手课】</td>
+              <td>12-23 10:12（早）</td>
+              <td class="num">42</td>
+              <td class="num">1</td>
+              <td class="num">2.4%</td>
+              <td class="num">0 / 0</td>
+              <td>12-24 补采</td>
+            </tr>
+            <tr>
+              <td><a class="work-title" href="https://www.toutiao.com/w/1885266987105344/" target="_blank" rel="noopener">毛衣肩上顶出俩小尖角，穿上还得拿手往下按。</a></td>
+              <td><span class="tag tag-wtt">微头条</span> 【角落收纳术】</td>
+              <td>12-22 17:11（午补）</td>
+              <td class="num">53</td>
+              <td class="num">2</td>
+              <td class="num">3.8%</td>
+              <td class="num">0 / 0</td>
+              <td>12-24 补采（45h23m）</td>
+            </tr>
+            <tr>
+              <td><a class="work-title" href="https://www.toutiao.com/w/1885338793626764/" target="_blank" rel="noopener">冬天户外手机掉电快，进屋先别急着插充电器</a></td>
+              <td><span class="tag tag-wtt">微头条</span> 【生活冷常识】</td>
+              <td>12-23 12:13（午）</td>
+              <td class="num">36</td>
+              <td class="num">1</td>
+              <td class="num">2.8%</td>
+              <td class="num">0 / 0</td>
+              <td>12-24 补采</td>
+            </tr>
+            <tr>
+              <td><a class="work-title" href="https://www.toutiao.com/article/7722276529438425635/" target="_blank" rel="noopener">冰箱打开总有味，青菜放两天就蔫？换一下层板顺序就清爽</a></td>
+              <td><span class="tag tag-art">图文</span> 【角落收纳术】</td>
+              <td>12-23 07:48（早）</td>
+              <td class="num">62</td>
+              <td class="num">1</td>
+              <td class="num">1.6%</td>
+              <td class="num">0 / 0</td>
+              <td>12-24 补采</td>
+            </tr>
+            <tr>
+              <td><a class="work-title" href="https://www.toutiao.com/article/7722508634101383715/" target="_blank" rel="noopener">灶火拧到底反而不快？冬天燃气费悄悄涨，留心这几个顺手细节</a></td>
+              <td><span class="tag tag-art">图文</span> 【居家省钱账】</td>
+              <td>12-23 23:19（晚补）</td>
+              <td class="num">42</td>
+              <td class="num">1</td>
+              <td class="num">2.4%</td>
+              <td class="num">0 / 0</td>
+              <td>12-24 补采（15h）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-hint">* 冻饺子后台评论 1 为本号作者自评；12-23 四条作者自评均不计入读者评论。本表为混合快照：12-22、12-23 共 8 篇取自 12-24 14:22–14:36 补采（12-22 四篇距发布 44–54h、12-23 晚图文约 15h，非严格 24h），其余 9 篇取自 12-23 23:55–12-24 00:40 首采；非自然日增量。完读率仅煮饺子 100.0%、羽绒服 20.0%，其余 --；均读已见：冰箱 0分8秒、摸门把手 3秒、眼镜 3秒、毛衣 2秒、灶台 6秒、保温杯 0分12秒、煮饺子 0分13秒、冬天电费 0分10秒、羽绒服 0分7秒、晒被子 0分3秒、厚袜子 0分1秒。</div>
+    </section>
+
+    <!-- 时段对比 -->
+    <section class="panel">
+      <div class="section-head">
+        <h2 class="section-title"><span class="section-dot" style="background:var(--chart-5,#ec4899);"></span>7 天时段测试对比（早 / 午 / 晚 · 全 17 篇混合快照）</h2>
+        <span class="section-note">12-24 14:22–14:36 补采 8 篇 + 00:40 首采 9 篇；12-23 晚图文 23:19 补发；12-26 晚收官定论</span>
+      </div>
+      <div class="slot-grid">
+        <div class="slot-card">
+          <div class="slot-title">
+            <span>早时段（07:30–10:30）</span>
+            <span class="badge badge-primary">8 篇 · 4 图文 + 4 微头条</span>
+          </div>
+          <div class="slot-nums">
+            <div><div class="slot-stat-label">总展现 / 篇均</div><div class="slot-stat-val">665 / 83.1</div></div>
+            <div><div class="slot-stat-label">总阅读 / 篇均</div><div class="slot-stat-val">13 / 1.6</div></div>
+            <div><div class="slot-stat-label">综合点击率</div><div class="slot-stat-val">1.95%</div></div>
+          </div>
+          <div class="slot-foot">今日 2 篇：冰箱 62 展 1 读、大米 42 展 1 读；煮饺子 193 展居早段最高，摸门把手 91 展 3 读。早段含 12-20 11:19 冬季电费与 11:39 燃气灶两个补发样本，按排期归早补。</div>
+        </div>
+        <div class="slot-card">
+          <div class="slot-title">
+            <span>午时段（12:00–13:00）</span>
+            <span class="badge">4 篇 · 全为微头条</span>
+          </div>
+          <div class="slot-nums">
+            <div><div class="slot-stat-label">总展现 / 篇均</div><div class="slot-stat-val">192 / 48.0</div></div>
+            <div><div class="slot-stat-label">总阅读 / 篇均</div><div class="slot-stat-val">6 / 1.5</div></div>
+            <div><div class="slot-stat-label">综合点击率</div><div class="slot-stat-val">3.13%</div></div>
+          </div>
+          <div class="slot-foot">今日仅手机掉电 1 条（36 展 / 1 读）；毛衣原定午间、17:11 补发（现 53 展 2 读），午间窗口再次空缺。午段全为微头条且含补发样本，暂不可与图文时段直接对比。</div>
+        </div>
+        <div class="slot-card">
+          <div class="slot-title">
+            <span>晚时段（18:00–20:00）</span>
+            <span class="badge badge-primary">5 篇 · 全为图文</span>
+          </div>
+          <div class="slot-nums">
+            <div><div class="slot-stat-label">总展现 / 篇均</div><div class="slot-stat-val">2491 / 498.2</div></div>
+            <div><div class="slot-stat-label">总阅读 / 篇均</div><div class="slot-stat-val">9 / 1.8</div></div>
+            <div><div class="slot-stat-label">综合点击率</div><div class="slot-stat-val">0.36%</div></div>
+          </div>
+          <div class="slot-foot">灶台去油垢 2181 展 1 读（全账号最高，显著抬高均值）；剔除它后 4 篇合计 310 展 / 8 读（篇均 77.5 展 / 2.0 读）；今日燃气 23:19 补发 42 展 1 读（15h 快照）。均值受单篇爆量影响，需结合中位数看。</div>
+        </div>
+      </div>
+      <div class="format-strip">
+        <span><strong>体裁横向对照（全 17 篇混合快照）：</strong></span>
+        <span>图文 9 篇：合计 <strong>2958 展 / 19 读</strong>（篇均 328.7 展 / 2.1 读，点击率 0.64%；剔除灶台后 8 篇 777 展 / 18 读，篇均 97.1 展 / 2.3 读，点击率 2.32%）</span>
+        <span class="sep">｜</span>
+        <span>微头条 8 条：合计 <strong>390 展 / 9 读</strong>（篇均 48.8 展 / 1.1 读，点击率 2.31%）</span>
+        <span class="sep">｜</span>
+        <span>图文篇均展现约为微头条 <strong>6.7 倍</strong>（剔除灶台单篇后约 <strong>2.0 倍</strong>），仍是冷启动拉流主力。</span>
+      </div>
+      <div class="chart-foot">口径提醒：推荐量后台未单列（—）；17 篇为混合快照（12-22、12-23 共 8 篇为 12-24 14:22–14:36 补采，非严格 24h，12-23 晚图文约 15h；其余 9 篇为 00:40 首采），非自然日增量；各篇上线时长不同，仅作期中观察，12-26 晚再作最终裁定。</div>
+    </section>
+
+    <!-- 今日作品表 -->
+    <section class="panel">
+      <div class="section-head">
+        <h2 class="section-title"><span class="section-dot"></span>今日已发布作品明细（2026-12-23 · 共 4 篇）</h2>
+        <span class="section-note">数据来自 raw-2026-12-23.md 12-24 14:22–14:36 补采单篇快照 · 推荐量后台未单列记 —</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>作品标题与链接</th>
+              <th>栏目 / 体裁</th>
+              <th>发布时间（时段）</th>
+              <th>状态与设置</th>
+              <th class="num">阅读 / 展现 / 推荐</th>
+              <th class="num">赞 / 评</th>
+              <th class="num">收益</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <a class="work-title" href="https://www.toutiao.com/article/7722276529438425635/" target="_blank" rel="noopener">冰箱打开总有味，青菜放两天就蔫？换一下层板顺序就清爽</a>
+                <span class="work-meta">补采快照：62 展 / 1 读｜点击率 1.6%（超 32% 同类）｜均读 0分8秒｜2h 时 3 展 1 读（09:54）｜08:12 作者自评 1 条（读者 0）｜公开页见平台「图片疑似AI生成」提示</span>
+              </td>
+              <td>【角落收纳术】<br /><span class="tag tag-art">主线图文</span></td>
+              <td>07:48<br /><span class="work-meta">早时段</span></td>
+              <td>已发布 · 普通<br /><span class="work-meta">无首发｜留广告｜无账号 AI 声明（公开页无「内容由AI生成」）</span></td>
+              <td class="num"><strong>1</strong> / 62 / —</td>
+              <td class="num">0 / 0</td>
+              <td class="num">0 元</td>
+            </tr>
+            <tr>
+              <td>
+                <a class="work-title" href="https://www.toutiao.com/w/1885331182208000/" target="_blank" rel="noopener">大米别贴墙靠灶放，做好这两点少受潮长虫</a>
+                <span class="work-meta">补采快照：42 展 / 1 读｜点击率 2.4%（超 6% 同类）｜2h 时 7 展 0 读（12:21）｜10:19 作者自评 1 条（读者 0）｜公开页未见平台图片提示</span>
+              </td>
+              <td>【厨房顺手课】<br /><span class="tag tag-wtt">微头条</span></td>
+              <td>10:12<br /><span class="work-meta">早时段</span></td>
+              <td>已发布 · 普通<br /><span class="work-meta">#冬日生活打卡季#｜无首发｜无账号 AI 声明</span></td>
+              <td class="num"><strong>1</strong> / 42 / —</td>
+              <td class="num">0 / 0</td>
+              <td class="num">0 元</td>
+            </tr>
+            <tr>
+              <td>
+                <a class="work-title" href="https://www.toutiao.com/w/1885338793626764/" target="_blank" rel="noopener">冬天户外手机掉电快，进屋先别急着插充电器</a>
+                <span class="work-meta">补采快照：36 展 / 1 读｜点击率 2.8%（超 8% 同类）｜2h 时 4 展 0 读（14:17）｜12:20 作者自评 1 条（读者 0）｜公开页未见平台图片提示</span>
+              </td>
+              <td>【生活冷常识】<br /><span class="tag tag-wtt">微头条</span></td>
+              <td>12:13<br /><span class="work-meta">午时段</span></td>
+              <td>已发布 · 普通<br /><span class="work-meta">#冬日生活打卡季#｜无首发｜无账号 AI 声明</span></td>
+              <td class="num"><strong>1</strong> / 36 / —</td>
+              <td class="num">0 / 0</td>
+              <td class="num">0 元</td>
+            </tr>
+            <tr>
+              <td>
+                <a class="work-title" href="https://www.toutiao.com/article/7722508634101383715/" target="_blank" rel="noopener">灶火拧到底反而不快？冬天燃气费悄悄涨，留心这几个顺手细节</a>
+                <span class="work-meta">原定 18:02 定时因 402/401 失败，23:19 补发｜15h 快照（14:26，未满 24h，待 12-25 巡检补）：42 展 / 1 读｜点击率 2.4%（超 38% 同类）｜23:29 作者自评 1 条（读者 0）｜公开页见平台「图片疑似AI生成」提示</span>
+              </td>
+              <td>【居家省钱账】<br /><span class="tag tag-art">主线图文</span></td>
+              <td>23:19<br /><span class="work-meta">晚段补发（实际深夜）</span></td>
+              <td>已发布 · 普通<br /><span class="work-meta">无首发｜留广告｜无账号 AI 声明；公开页暂未见平台提示</span></td>
+              <td class="num"><strong>1</strong> / 42 / —</td>
+              <td class="num">0 / 0</td>
+              <td class="num">0 元</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-hint">手机端可左右滑动查看完整表格；作者自评不计入读者评论；12-23 四条读者评论均为 0。12-23 四条均已核实普通发布、无首发标签、未勾 AI 声明、正文无「配图由AI生成。」。12-23 日级汇总已更新（展现 1,827 / 阅读 6 / 点赞 0 / 评论 0）；图文完读率仍「--」、部分均读「--」、12-23 创作收益明细待更新；12-23 晚图文约 15h 未满 24h，待 12-25 巡检补 24h+。</div>
+    </section>
+
+    <!-- 明日安排 -->
+    <section class="panel">
+      <div class="section-head">
+        <h2 class="section-title"><span class="section-dot" style="background:var(--chart-2,#10b981);"></span>明日排期（2026-12-24 周四 · 时段测试 Day 5/7｜四稿均已审核通过）</h2>
+        <span class="section-note">可发 · 普通发布：全线禁勾首发、不勾 AI 声明；图文留广告，微头条带活动话题；发后 10 分钟作者自评</span>
+      </div>
+      <div class="plan-grid">
+        <div class="plan-card">
+          <div class="plan-top">
+            <span class="plan-time">07:30–09:00 · 早图文</span>
+            <span class="badge badge-ok">已过审 · 687字符</span>
+          </div>
+          <div class="plan-title">电热水壶底结白垢别拿钢丝球刮，倒点厨房小物泡一泡就掉</div>
+          <div class="plan-desc">【家务省力招】｜标题 26 字｜普通发布：不勾首发、不勾 AI 声明、留广告｜1 封面 + 1 正文配图｜提醒：内胆涂层别硬刮，底座/电源口只擦不洗，白醋勿与 84/洁厕灵混用。</div>
+        </div>
+        <div class="plan-card">
+          <div class="plan-top">
+            <span class="plan-time">10:00–10:30 · 早微头条</span>
+            <span class="badge badge-ok">已过审 · 137字符</span>
+          </div>
+          <div class="plan-title">茶杯发黄有茶垢，1 分钟洗净</div>
+          <div class="plan-desc">【家务省力招】｜普通发布：不勾首发 / AI｜关联 #晒图笔记大赛#｜1 张配图｜提醒：带图案/镀层杯别用钢丝球。</div>
+        </div>
+        <div class="plan-card">
+          <div class="plan-top">
+            <span class="plan-time">12:00–13:00 · 午微头条</span>
+            <span class="badge badge-ok">已过审 · 127字符</span>
+          </div>
+          <div class="plan-title">洗洁精洗衣液别挤太多，反而更难冲</div>
+          <div class="plan-desc">【居家省钱账】｜普通发布：不勾首发 / AI｜关联 #晒图笔记大赛#｜1 张配图｜提醒：用瓶盖刻度减量，油碗先擦再洗。</div>
+        </div>
+        <div class="plan-card">
+          <div class="plan-top">
+            <span class="plan-time">18:00–20:00 · 晚图文</span>
+            <span class="badge badge-ok">已过审 · 653字符</span>
+          </div>
+          <div class="plan-title">玄关鞋子堆一地、钥匙总找不着？别急着买柜子，挪走两样就利索</div>
+          <div class="plan-desc">【角落收纳术】｜标题 29 字｜普通发布：不勾首发、不勾 AI 声明、留广告｜1 封面 + 1 正文配图｜提醒：公共走廊/消防通道不堆鞋，湿鞋先晾干。</div>
+        </div>
+      </div>
+      <div class="chart-foot">
+        <strong>同步动作：</strong>① 每条发后 10 分钟内作者自评；② 2h / 24h 单篇数据与首波评论回访（12-23 晚图文 2h 已建 12-24 01:25；12-23 四篇 24h 节点 07:50 / 10:15 / 12:15 / 23:20）；③ 补做 12-23 09:32 巡检（安全分、消息、评论、权益、活动打卡），并入 12-24 巡检；④ 20:30 前落盘 <code>raw-2026-12-24.md</code>；⑤ 12-25 四稿六图已于 12-23 晚提前备好并过审，按排期发布；12-24 14:00 备 12-26 四稿六图前先查即梦余额、优先用当日到期分。
+      </div>
+    </section>
+
+    <!-- 异常与说明 -->
+    <section class="panel">
+      <div class="section-head">
+        <h2 class="section-title"><span class="section-dot" style="background:var(--destructive,#ef4444);"></span>异常、风控与待办提醒</h2>
+        <span class="section-note">缺失项如实标注，无推算或编造数据</span>
+      </div>
+
+      <div class="alert-box">
+        <div class="alert-title">两次补采更新后需要关注的 4 件事</div>
+        <ul class="note-list">
+          <li><strong>两次补采已齐：</strong>raw-2026-12-23.md 首采（12-23 23:55–00:40）+ 二采（12-24 14:22–14:36）已落盘；12-23 日级汇总（展现 1,827 / 阅读 6 / 点赞 0 / 评论 0、粉丝 0、涨粉 0）与 12-22 四篇 44–54h、12-23 四条最新快照已回填。12-23 图文完读率、部分均读与 12-23 创作收益明细仍待平台更新，12-23 晚图文 24h+ 待 12-25 巡检补。</li>
+          <li><strong>增长判断：</strong>12-23 日级展现 1,827、阅读 6；灶台去油垢 2,181 展（全账号最高，12-22 18:16 图文）但点击率 0%、阅读 1 —— 推荐给量而点击承接弱，需复盘标题/封面/开头钩子；12-23 四条新发单篇快照合计 182 展 / 4 读；W1 已发 17 篇、累计阅读 26，距 3,000+ 目标仍远。</li>
+          <li><strong>资源：</strong>即梦可用 81 分（均为长期积分，至 2027-01-20），高于 20 分预警线；12-24 共生成 8 张：热点加更 2 张 + 12-26 六图（先耗当日 23:59 到期 20 分，再耗长期 4 分）；12-25 四稿六图已备好待发。</li>
+          <li><strong>口径：</strong>平台自动「图片疑似AI生成，请注意甄别」在 12-23 两条图文（冰箱、燃气）公开页均显示，两条微头条未见；账号勾选的 AI 声明为 0；两类必须分开统计。</li>
+        </ul>
+      </div>
+
+      <div class="notes-grid">
+        <div class="note-card">
+          <h4>数据缺失与口径说明</h4>
+          <ul class="note-list">
+            <li><strong>两次补采：</strong>12-23 20:30 定时因 402/401 失败未执行，23:55–00:40 首采与 12-24 14:22–14:36 二采均已落盘 <code>raw-2026-12-23.md</code>；本看板 12-24 00:30 补做，00:45 与 14:36 两次更新。单篇数据为快照，非自然日增量。</li>
+            <li><strong>账号级指标：</strong>首页粉丝 0、总阅读 26（昨日 6）、累计收益 0 元（昨日无变化、更新中）；粉丝页 12-23：粉丝总数 0、涨粉 0、掉粉 0、活跃 0（占比 0.00%）；整体 12-23：展现 1,827、阅读 6、点赞 0、评论 0，地域 河南 88.46% / 山西 7.69% / 江苏 3.85%；安全分 100、成长作者 7 项权益。</li>
+            <li><strong>今日口径：</strong>12-23 日级汇总 6 读 / 1,827 展（自然日口径，含全号 17 篇当日增量）；四条新发单篇快照合计 182 展 / 4 读（冰箱 62/1、大米 42/1、手机 36/1、燃气 42/1），两套口径不同、不混用；推荐量后台未单列，统一记 —。</li>
+            <li><strong>趋势口径：</strong>12-17 至 12-21 为后台自然日表（12-19 6/2、12-20 117/4、12-21 189/3），12-22 为 618/11/2/0，12-23 为 1,827/6/0/0（补采后的自然日汇总）；单篇快照不当作自然日数据。</li>
+            <li><strong>24h 节点：</strong>12-22 四篇已追溯（距发布 44–54h，非严格 24h）；12-23 早图文/两条微头条已采（约 15h）；12-23 晚图文约 15h 未满 24h，待 12-25 巡检补 24h+。</li>
+          </ul>
+        </div>
+
+        <div class="note-card">
+          <h4>发布执行与补发</h4>
+          <ul class="note-list">
+            <li><strong>今日发布：</strong>4 条全部已发布（普通发布）：冰箱图文 07:48、大米微头条 10:12、手机微头条 12:13、燃气图文 23:19；作品列表均无首发标签，未勾「引用AI」，正文无「配图由AI生成。」；图文均保留投放广告收益，微头条均带 #冬日生活打卡季#；补采快照 4 条均有数据（36/1、22/0、16/0、1/0）。</li>
+            <li><strong>两次补发：</strong>12-22 午微头条《毛衣肩上顶出俩小尖角…》原定 12:02 定时因 402 余额报错未执行、17:11 补发，午间窗口空缺；12-23 晚图文《灶火拧到底反而不快…》原定 18:02 定时因 402/401 失败未执行、23:19 补发，实际落在深夜，发布时未再报错，2h 复查自动化已建（12-24 01:25）。</li>
+            <li><strong>作者自评：</strong>12-23 四条均在公开评论区发布 1 条本号自评并回读署名（08:12、10:19、12:20、23:29），读者评论均 0；早图文自评距发布约 24 分钟（略晚于 10 分钟目标），其余三条约 7–10 分钟。</li>
+            <li><strong>风控执行：</strong>测试期红线继续执行：全部普通发布、未勾首发、未勾 AI 声明；标题均 ≤30 字；图文正文字数 684/659 字符，微头条 161/160 字符（含话题）；未出现新增扣分或违规通知记录（12-23 未巡检，待 12-24 复核）。</li>
+          </ul>
+        </div>
+
+        <div class="note-card">
+          <h4>平台自动提示 vs 账号 AI 声明</h4>
+          <ul class="note-list">
+            <li><strong>账号 AI 声明：</strong>按 12-22 12:02 起口令，正文不再写「配图由AI生成。」、发布页不勾「引用AI / AI生成声明」。12-23 四条发布设置全部未勾选，公开页均无「作品声明：内容由AI生成」，全文无「配图由AI生成。」。</li>
+            <li><strong>平台自动提示：</strong>12-23 早图文《冰箱分区》发布当天首查未见，2h 复查（09:54–10:01）公开页出现「图片疑似AI生成，请注意甄别」；raw 补采（12-24 00:33–00:36）核对：冰箱图文与 23:19 燃气图文公开页均显示该提示，12-23 两条微头条未见，12-22 灶台图文本次未见；后台无关闭项，平台可能在发布后补标。</li>
+            <li><strong>12-23 当次查看：</strong>大米、手机两条微头条当次未见该提示，但不代表之后不会补标；看板与复盘须在发布后 24h 再复查公开页。</li>
+            <li><strong>统计口径：</strong>两类标识必须分开记录：平台自动提示 ≠ 账号重新勾选 AI 声明，不计入「账号 AI 声明」数量；「账号 AI 声明」以发布页勾选与公开页「作品声明」为准。</li>
+          </ul>
+        </div>
+
+        <div class="note-card">
+          <h4>巡检、积分与活动提醒</h4>
+          <ul class="note-list">
+            <li><strong>12-24 早间巡检已完成（09:32–10:15）：</strong>消息私信 1 条话题邀请已清、评论无读者、破冰互动 1 条（「12月·你问我答」评论数 10938→10939）；成长作者 7 项权益、安全分 100；活动 2 个累计均 0 天。12-23 09:32 巡检仍缺消息/评论/互动复核，12-24 已补做主要项。</li>
+            <li><strong>资料待老板确认：</strong>用户简介仍为空、头像为已上传图片（老板手机端已确认拒绝同步抖音名称头像）；是否恢复定稿头像与补填简介待老板确认，未擅动。</li>
+            <li><strong>即梦积分：</strong>可用 81 分（均为长期积分，至 2027-01-20），高于 20 分预警线；12-24 共生成 8 张：热点加更 2 张（105→99）+ 12-26 六图（99→81，先耗当日到期 20 分，再耗长期 4 分），无 402/重出。</li>
+            <li><strong>生图纪律：</strong>后续生图前先查 dreamina-canvas 余额，优先用当日到期积分，再动长期 85 分；每日记录消耗与到期，避免再次浪费当日积分。</li>
+            <li><strong>活动与评论：</strong>已参与 2 个活动：冬日生活打卡季（累计打卡 0 天、可刮 0 次、显示再发 NaN 天）、晒图笔记大赛（累计发文 0 天）；是否计入缺失，待补查。评论管理列表仅 1 条本号 12-21 冻饺子自评；12-23 四条与 12-24 已发三条公开页各 1 条本号作者自评、读者 0；12-22 问答评论 1 条活动页仍显示累计 0 天。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="chart-foot" style="margin-top:12px;">
+        <strong>待办优先级：</strong>① 盯 12-24 剩余：15:00 热点加更1（多喝水，150 字定稿）、18:00 晚图文（玄关收纳）、20:00 热点加更2（买束花送自己，150 字定稿），均普通发布、发后 10 分钟自评；② 12-25 09:32 巡检补 12-23 晚图文 24h+；14:00 后补 12-23 图文完读率/均读与创作收益明细，回填看板与发布记录；③ 12-25 四稿六图已过审，按 07:32/10:02/12:02/18:02 发布；④ 12-24 热点加更两条与 12-25 数据次日复盘；⑤ 复盘 12-22 灶台 2,181 展但点击 0% 的原因（标题/封面/开头钩子）；⑥ 12-26 时段测试收官日按 5 个定时执行；⑦ 12-26 晚做 7 天时段测试最终裁定与周复盘。
+      </div>
+    </section>
+
+    <div class="footer-note">小满的生活笔记 · 头条领导晚间数据报告（补做，两次补采更新）· 2026-12-23 ｜ 生成于 12-24 00:30，更新于 12-24 14:36（北京时间）｜ 数据来源：raw-2026-12-23.md（12-23 23:55–00:40 首采 + 12-24 14:22–14:36 补采）、发布记录.md、raw-2026-12-22.md、项目说明.md、12-24 审核单；缺失项如实标注，未编造。</div>
+  </div>
+
+<script>
+(function(){
+  function applyTheme(t){
+    var r = document.documentElement;
+    if(t === 'dark'){
+      r.style.setProperty('--background', '#0b1120');
+      r.style.setProperty('--foreground', '#e2e8f0');
+      r.style.setProperty('--card', '#111827');
+      r.style.setProperty('--card-foreground', '#f1f5f9');
+      r.style.setProperty('--secondary', '#1e293b');
+      r.style.setProperty('--secondary-foreground', '#cbd5e1');
+      r.style.setProperty('--muted', '#1e293b');
+      r.style.setProperty('--muted-foreground', '#94a3b8');
+      r.style.setProperty('--border', '#263248');
+      r.style.setProperty('--primary', '#60a5fa');
+      r.style.setProperty('--primary-foreground', '#0b1120');
+      r.style.setProperty('--chart-1', '#60a5fa');
+      r.style.setProperty('--chart-2', '#34d399');
+      r.style.setProperty('--chart-3', '#a78bfa');
+      r.style.setProperty('--chart-4', '#fbbf24');
+      r.style.setProperty('--chart-5', '#f472b6');
+      r.style.setProperty('--destructive', '#f87171');
+    } else {
+      ['--background','--foreground','--card','--card-foreground','--secondary','--secondary-foreground','--muted','--muted-foreground','--border','--primary','--primary-foreground','--chart-1','--chart-2','--chart-3','--chart-4','--chart-5','--destructive'].forEach(function(k){ r.style.removeProperty(k); });
+    }
+  }
+  function postHeight(){
+    var h = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+    if(window.parent && window.parent !== window){
+      window.parent.postMessage({ type: 'xm-board-height', height: h }, '*');
+    }
+  }
+  window.addEventListener('message', function(e){
+    if(e.data && e.data.type === 'xm-set-theme'){
+      applyTheme(e.data.theme);
+      setTimeout(postHeight, 60);
+    }
+  });
+  if(location.search.indexOf('theme=dark') !== -1) applyTheme('dark');
+  window.addEventListener('load', function(){
+    document.body.style.padding = '14px';
+    postHeight();
+    setTimeout(postHeight, 300);
+    setTimeout(postHeight, 1000);
+  });
+  if(typeof ResizeObserver !== 'undefined'){
+    new ResizeObserver(postHeight).observe(document.documentElement);
+  }
+})();
+</script>
+</body>
+</html>
