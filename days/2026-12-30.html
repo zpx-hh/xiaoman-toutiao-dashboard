@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>小满的生活笔记 · 数据看板 2026-12-30（第5天正式裁定）</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; width: 100%;
+    background: var(--background, #f8fafc);
+    color: var(--foreground, #0f172a);
+    font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif);
+    font-size: 14px; line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--primary, #2563eb); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .board { display: flex; flex-direction: column; gap: 14px; width: 100%; min-width: 0; }
+  .panel {
+    background: var(--card, #ffffff); color: var(--card-foreground, #0f172a);
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: var(--radius, 12px);
+    padding: 18px; min-width: 0;
+  }
+
+  /* Header */
+  .header-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .brand-title {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    margin: 0 0 6px; font-size: 20px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.3;
+  }
+  .subtitle { margin: 0; font-size: 12.5px; color: var(--muted-foreground, #64748b); line-height: 1.6; }
+  .subtitle + .subtitle { margin-top: 2px; }
+  .subtitle strong { color: var(--foreground, #0f172a); }
+  .meta-badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 600;
+    background: var(--secondary, #f1f5f9); color: var(--secondary-foreground, #334155);
+    border: 1px solid var(--border, #e2e8f0); white-space: nowrap;
+  }
+  .badge-primary { border-color: var(--chart-1, #2563eb); color: var(--foreground, #0f172a); }
+  .badge-ok { border-color: var(--chart-2, #10b981); color: var(--foreground, #0f172a); }
+  .badge-purple { border-color: var(--chart-3, #8b5cf6); color: var(--foreground, #0f172a); }
+  .badge-warn { border-color: var(--chart-4, #f59e0b); color: var(--foreground, #0f172a); }
+  .badge-pink { border-color: var(--chart-5, #ec4899); color: var(--foreground, #0f172a); }
+  .badge-danger { border-color: var(--destructive, #ef4444); color: var(--foreground, #0f172a); }
+
+  .dot-ind { width: 7px; height: 7px; border-radius: 999px; display: inline-block; flex-shrink: 0; }
+  .dot-c1 { background: var(--chart-1, #2563eb); }
+  .dot-c2 { background: var(--chart-2, #10b981); }
+  .dot-c3 { background: var(--chart-3, #8b5cf6); }
+  .dot-c4 { background: var(--chart-4, #f59e0b); }
+  .dot-c5 { background: var(--chart-5, #ec4899); }
+  .dot-err { background: var(--destructive, #ef4444); }
+
+  /* Race progress strip */
+  .race-strip {
+    width: 100%; margin-top: 12px; padding: 12px 14px;
+    background: var(--secondary, #f1f5f9); color: var(--secondary-foreground, #334155);
+    border: 1px solid var(--border, #e2e8f0); border-radius: var(--radius, 10px);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .race-steps { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .race-day {
+    padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+    border: 1px solid var(--border, #cbd5e1); background: var(--card, #ffffff); color: var(--muted-foreground, #64748b);
+  }
+  .race-day.done { border-color: var(--chart-2, #10b981); color: var(--foreground, #0f172a); }
+  .race-day.active { border-color: var(--chart-4, #f59e0b); background: var(--primary, #2563eb); color: var(--primary-foreground, #ffffff); }
+  .race-meta { font-size: 12px; color: var(--muted-foreground, #64748b); }
+  .race-meta strong { color: var(--foreground, #0f172a); }
+
+  /* Section header */
+  .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0 0 12px; }
+  .section-title { margin: 0; font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 7px; line-height: 1.4; }
+  .section-note { font-size: 12px; color: var(--muted-foreground, #64748b); }
+
+  /* KPI Grid */
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px; }
+  .kpi-card {
+    background: var(--card, #ffffff); color: var(--card-foreground, #0f172a);
+    border: 1px solid var(--border, #e2e8f0); border-radius: var(--radius, 12px);
+    padding: 16px; display: flex; flex-direction: column; gap: 5px; min-width: 0;
+  }
+  .kpi-card.highlight-ok { border-color: var(--chart-2, #10b981); }
+  .kpi-card.highlight-warn { border-color: var(--chart-4, #f59e0b); }
+  .kpi-card.highlight-pri { border-color: var(--chart-1, #2563eb); }
+  .kpi-label { font-size: 12px; color: var(--muted-foreground, #64748b); font-weight: 600; display: flex; justify-content: space-between; gap: 6px; align-items: center; }
+  .kpi-value { font-size: 22px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .kpi-value.missing { color: var(--muted-foreground, #64748b); }
+  .kpi-value .unit { font-size: 12px; font-weight: 500; color: var(--muted-foreground, #64748b); letter-spacing: 0; }
+  .kpi-sub { font-size: 11.5px; color: var(--muted-foreground, #64748b); line-height: 1.45; }
+  .kpi-sub strong { color: var(--foreground, #0f172a); }
+
+  /* Dual tracker */
+  .dual-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 820px) { .dual-grid { grid-template-columns: 1fr; } }
+  .tracker-card {
+    background: var(--card, #ffffff); color: var(--card-foreground, #0f172a);
+    border: 1px solid var(--border, #e2e8f0); border-radius: var(--radius, 12px);
+    padding: 18px; display: flex; flex-direction: column; gap: 11px; min-width: 0;
+  }
+  .tracker-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+  .tracker-title { font-size: 14.5px; font-weight: 700; display: flex; align-items: center; gap: 7px; margin: 0; }
+  .big-stat-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .big-num { font-size: 26px; font-weight: 800; line-height: 1.15; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .big-num-sub { font-size: 12px; font-weight: 500; color: var(--muted-foreground, #64748b); letter-spacing: 0; }
+  .progress-track { height: 10px; border-radius: 999px; background: var(--muted, #e2e8f0); overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 999px; background: var(--chart-2, #10b981); min-width: 5px; }
+
+  .gate-list { display: flex; flex-direction: column; gap: 8px; }
+  .gate-item {
+    padding: 10px 13px; border-radius: var(--radius, 10px);
+    background: var(--secondary, #f1f5f9); color: var(--secondary-foreground, #334155);
+    border: 1px solid var(--border, #e2e8f0);
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .gate-item-left { min-width: 0; }
+  .gate-name { font-size: 12.5px; font-weight: 700; color: var(--foreground, #0f172a); }
+  .gate-desc { font-size: 11.5px; color: var(--muted-foreground, #64748b); margin-top: 2px; }
+  .gate-val { font-size: 12px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; text-align: right; }
+
+  .mini-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  @media (max-width: 520px) { .mini-metrics { grid-template-columns: 1fr; } }
+  .mini-box {
+    padding: 9px 11px; border-radius: var(--radius, 8px);
+    background: var(--secondary, #f1f5f9); border: 1px solid var(--border, #e2e8f0);
+  }
+  .mini-box .ml { font-size: 11px; color: var(--muted-foreground, #64748b); }
+  .mini-box .mv { font-size: 14.5px; font-weight: 800; color: var(--foreground, #0f172a); font-variant-numeric: tabular-nums; margin-top: 2px; }
+
+  /* Charts */
+  .charts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 860px) { .charts-grid { grid-template-columns: 1fr; } }
+  .chart-box {
+    border: 1px solid var(--border, #e2e8f0); border-radius: var(--radius, 10px);
+    padding: 16px; background: var(--card, #ffffff); min-width: 0;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .chart-box.full { grid-column: 1 / -1; }
+  .chart-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px; }
+  .chart-title { margin: 0; font-size: 13.5px; font-weight: 700; color: var(--foreground, #0f172a); }
+  .chart-sub { font-size: 11.5px; color: var(--muted-foreground, #64748b); }
+  .chart-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11.5px; color: var(--muted-foreground, #64748b); }
+  .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+  .legend-swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+  /* Three-format cards & A/B */
+  .tri-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 640px) { .tri-grid { grid-template-columns: 1fr; } }
+  .tri-card {
+    padding: 12px 13px; border-radius: var(--radius, 10px);
+    background: var(--secondary, #f1f5f9); border: 1px solid var(--border, #e2e8f0);
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .tri-card.win-ok { border-color: var(--chart-2, #10b981); }
+  .tri-card.win-pri { border-color: var(--chart-1, #2563eb); }
+  .tri-card.warn-low { border-color: var(--destructive, #ef4444); }
+  .tri-head { font-size: 12.5px; font-weight: 700; color: var(--foreground, #0f172a); display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .tri-big { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--foreground, #0f172a); }
+  .tri-row { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted-foreground, #64748b); font-variant-numeric: tabular-nums; gap: 6px; }
+  .tri-row strong { color: var(--foreground, #0f172a); }
+
+  .ab-inline { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 560px) { .ab-inline { grid-template-columns: 1fr; } }
+  .ab-box {
+    padding: 10px 12px; border-radius: var(--radius, 9px);
+    background: var(--secondary, #f1f5f9); border: 1px solid var(--border, #e2e8f0);
+    font-size: 12px; display: flex; flex-direction: column; gap: 4px;
+  }
+  .ab-box-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; color: var(--foreground, #0f172a); }
+
+  /* Race pool split */
+  .pool-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 820px) { .pool-grid { grid-template-columns: 1fr; } }
+  .pool-col {
+    border: 1px solid var(--border, #e2e8f0); border-radius: var(--radius, 10px);
+    padding: 16px; background: var(--secondary, #f1f5f9);
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  .pool-col-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pool-col-title { font-size: 13.5px; font-weight: 800; color: var(--foreground, #0f172a); margin: 0; }
+
+  .track-card {
+    padding: 10px 12px; border-radius: var(--radius, 8px);
+    background: var(--card, #ffffff); border: 1px solid var(--border, #e2e8f0);
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .track-card.live { border-left: 3px solid var(--chart-2, #10b981); }
+  .track-card.testing { border-left: 3px solid var(--chart-5, #ec4899); }
+  .track-card.warn-track { border-left: 3px solid var(--destructive, #ef4444); }
+  .track-card.queued { border-left: 3px solid var(--muted-foreground, #94a3b8); opacity: 0.92; }
+  .track-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .track-name { font-size: 12.5px; font-weight: 700; color: var(--foreground, #0f172a); }
+  .track-metrics { font-size: 11.5px; color: var(--muted-foreground, #64748b); font-variant-numeric: tabular-nums; line-height: 1.5; }
+  .track-metrics strong { color: var(--foreground, #0f172a); }
+  .bar-track { height: 7px; border-radius: 999px; background: var(--muted, #e2e8f0); overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; }
+
+  .callout {
+    padding: 10px 12px; border-radius: var(--radius, 8px);
+    background: var(--secondary, #f1f5f9); border-left: 3px solid var(--chart-1, #2563eb);
+    font-size: 12px; color: var(--secondary-foreground, #334155); line-height: 1.55;
+  }
+  .callout strong { color: var(--foreground, #0f172a); }
+  .callout.ok { border-left-color: var(--chart-2, #10b981); }
+  .callout.warn { border-left-color: var(--chart-4, #f59e0b); }
+  .callout.danger { border-left-color: var(--destructive, #ef4444); }
+  .callout.pink { border-left-color: var(--chart-5, #ec4899); }
+
+  /* Tables */
+  .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 760px; }
+  th, td {
+    padding: 9px 10px; text-align: left;
+    border-bottom: 1px solid var(--border, #e2e8f0);
+    vertical-align: middle;
+  }
+  th {
+    font-size: 11.5px; font-weight: 700; color: var(--muted-foreground, #64748b);
+    background: var(--secondary, #f1f5f9); white-space: nowrap;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr.paused-row td { opacity: 0.78; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .work-title { font-weight: 600; color: var(--foreground, #0f172a); max-width: 300px; }
+  .work-sub { font-size: 11px; color: var(--muted-foreground, #64748b); margin-top: 2px; }
+
+  .pill {
+    display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 600;
+    border: 1px solid var(--border, #e2e8f0); background: var(--secondary, #f1f5f9); color: var(--secondary-foreground, #334155);
+    white-space: nowrap;
+  }
+  .pill-art { border-color: var(--chart-1, #2563eb); color: var(--foreground, #0f172a); }
+  .pill-trial { border-color: var(--chart-5, #ec4899); color: var(--foreground, #0f172a); }
+  .pill-vid { border-color: var(--chart-2, #10b981); color: var(--foreground, #0f172a); }
+  .pill-img { border-color: var(--chart-3, #8b5cf6); color: var(--foreground, #0f172a); }
+  .pill-txt { border-color: var(--chart-4, #f59e0b); color: var(--foreground, #0f172a); }
+  .pill-ok { border-color: var(--chart-2, #10b981); color: var(--foreground, #0f172a); }
+  .pill-pause { border-color: var(--destructive, #ef4444); color: var(--foreground, #0f172a); }
+
+  /* Verdict & Strategy */
+  .verdict-banner {
+    padding: 16px; border-radius: var(--radius, 10px);
+    background: var(--secondary, #f1f5f9);
+    border: 1px solid var(--chart-4, #f59e0b);
+    border-left: 4px solid var(--chart-4, #f59e0b);
+    margin-bottom: 12px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .verdict-title { font-size: 14px; font-weight: 800; color: var(--foreground, #0f172a); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .verdict-desc { font-size: 12.5px; color: var(--secondary-foreground, #334155); line-height: 1.6; margin: 0; }
+  .verdict-desc strong { color: var(--foreground, #0f172a); }
+
+  .strategy-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 780px) { .strategy-grid { grid-template-columns: 1fr; } }
+  .strat-card {
+    padding: 16px; border-radius: var(--radius, 10px);
+    background: var(--secondary, #f1f5f9); border: 1px solid var(--border, #e2e8f0);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .strat-card.urgent { border-color: var(--destructive, #ef4444); }
+  .strat-head { font-size: 13px; font-weight: 700; color: var(--foreground, #0f172a); display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .strat-body { font-size: 12px; color: var(--secondary-foreground, #334155); line-height: 1.6; margin: 0; }
+  .strat-body strong { color: var(--foreground, #0f172a); }
+
+  .notes-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 820px) { .notes-grid { grid-template-columns: 1fr; } }
+  .note-card {
+    padding: 16px; border-radius: var(--radius, 10px);
+    background: var(--secondary, #f1f5f9); border: 1px solid var(--border, #e2e8f0);
+  }
+  .note-title { font-size: 12.5px; font-weight: 700; color: var(--foreground, #0f172a); margin: 0 0 6px; display: flex; align-items: center; gap: 6px; }
+  .note-list { margin: 0; padding-left: 16px; font-size: 12px; color: var(--secondary-foreground, #334155); line-height: 1.6; }
+  .note-list li + li { margin-top: 4px; }
+  .note-list strong { color: var(--foreground, #0f172a); }
+
+  .foot-note { font-size: 11.5px; color: var(--muted-foreground, #64748b); text-align: right; padding: 2px 4px; }
+</style>
+</head>
+<body>
+<div class="board">
+
+  <!-- 1. 顶部总览与赛马进度 -->
+  <section class="panel">
+    <div class="header-top">
+      <div>
+        <h1 class="brand-title">
+          小满的生活笔记 · 晚间数据看板
+          <span class="badge badge-ok"><span class="dot-ind dot-c2"></span>连续 3 日正收益 · 累计 ¥1.18</span>
+          <span class="badge badge-warn"><span class="dot-ind dot-c4"></span>5 天赛马收官 · 正式硬裁定日</span>
+          <span class="badge badge-danger"><span class="dot-ind dot-err"></span>16:15 起 7 条待 AI 声明拍板暂停</span>
+        </h1>
+        <p class="subtitle">
+          日期：<strong>2026-12-30（周三）</strong> · 数据截止：<strong>20:53:13（北京时间）</strong> · 账号等级：<strong>成长作者</strong> · 安全评分：<strong>100 分</strong>
+        </p>
+        <p class="subtitle">
+          口径说明：全账号日级展现/阅读、粉丝概况与收益结算由平台每日 14:00 更新至昨日（<strong>12-29</strong>）；今日实发 7 条取 20:32–20:53 单篇快照，未用单篇值推算单日增量，缺失项标「—」不编造。
+        </p>
+      </div>
+      <div class="meta-badges">
+        <span class="badge badge-warn">5 天赛马 · Day 5 / 5 裁定</span>
+        <span class="badge badge-primary">赛马实发 37 条</span>
+        <span class="badge">目标：日收益 ≥100 元</span>
+      </div>
+    </div>
+
+    <div class="race-strip">
+      <div class="race-steps">
+        <span class="race-day done">Day 1 · 12-26（4条）</span>
+        <span class="race-day done">Day 2 · 12-27（4条·¥0.83）</span>
+        <span class="race-day done">Day 3 · 12-28（8条·¥0.14）</span>
+        <span class="race-day done">Day 4 · 12-29（14条·¥0.21）</span>
+        <span class="race-day active">Day 5 · 12-30（实发7/14·正式裁定）</span>
+      </div>
+      <div class="race-meta">
+        5 天赛马累计实发：<strong>37 条</strong>（17 图文 + 18 微头条 + 2 口播小视频） · 另 <strong>7 条</strong>已过审待 AI 声明拍板
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 核心 KPI 卡片（6 张） -->
+  <section class="kpi-grid">
+    <div class="kpi-card highlight-warn">
+      <div class="kpi-label"><span>今日发布篇数</span><span class="badge badge-warn">7 / 14 暂停7</span></div>
+      <div class="kpi-value">7 条</div>
+      <div class="kpi-sub">实发 <strong>3 主力图文 + 1 试水图文</strong> + <strong>3 微头条</strong>（2卡1纯文）+ <strong>0 小视频</strong>；16:15 起 <strong>7 条已过审因 AI 声明冲突暂停</strong></div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-label"><span>昨日阅读+播放 / 展现</span><span class="badge badge-ok">12-29 逆势+10%</span></div>
+      <div class="kpi-value">85 <span class="unit">/ 2,790</span></div>
+      <div class="kpi-sub">12-30 整体 <strong>—（明午14点出）</strong>；今日 7 条首日快照 <strong>3 读 / 260 展</strong>；主页总阅读（播放）<strong>440</strong></div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-label"><span>粉丝总数</span><span class="badge">主页实时</span></div>
+      <div class="kpi-value">0 <span class="unit">人</span></div>
+      <div class="kpi-sub">昨日无变化；《网约车》341 读与《车位》小视频 21 播均未转粉，亟需关注钩子破零</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-label"><span>今日涨粉</span><span class="badge">待更新</span></div>
+      <div class="kpi-value missing">—</div>
+      <div class="kpi-sub">粉丝概况截止昨日（12-29 涨粉 0 / 掉粉 0 / 活跃 0）；今日单篇涨粉待明午 14:00 更新</div>
+    </div>
+
+    <div class="kpi-card highlight-ok">
+      <div class="kpi-label"><span>昨日结算 / 累计收益</span><span class="badge badge-ok">连赚3天</span></div>
+      <div class="kpi-value">¥0.21 <span class="unit">/ 累 ¥1.18</span></div>
+      <div class="kpi-sub">较 12-28（¥0.14）<strong>环比 +50%</strong>；12-30 收益 <strong>—</strong>；《网约车》累 <strong>¥1.17</strong>（单日 +¥0.21）+《长期保险》<strong>¥0.01</strong></div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-label"><span>累计作品数</span><span class="badge">全号在架</span></div>
+      <div class="kpi-value">63 <span class="unit">条</span></div>
+      <div class="kpi-sub">深度图文 <strong>29</strong> + 微头条 <strong>31</strong> + 小视频 <strong>3</strong>（横版视频 0）；草稿箱 1 条为 12-26 停发通勤旧稿</div>
+    </div>
+  </section>
+
+  <!-- 3. 收益进度 vs 100元/天目标 & 5天赛马硬裁定三门槛 -->
+  <section class="dual-grid">
+    <div class="tracker-card">
+      <div class="tracker-head">
+        <h2 class="tracker-title"><span class="dot-ind dot-c2"></span>收益进度（vs 日收益 100 元目标）</h2>
+        <span class="badge badge-ok">连赚 3 日 · 可提现 ¥1.18</span>
+      </div>
+      <div class="big-stat-row">
+        <div class="big-num">¥0.21 <span class="big-num-sub">昨日结算（0.21%）· 单日峰值 ¥0.83（0.83%）</span></div>
+        <div class="big-num-sub">距日 100 元尚差 <strong>¥99.79</strong></div>
+      </div>
+      <div class="progress-track" aria-label="收益进度条">
+        <div class="progress-fill" style="width: 1.8%;"></div>
+      </div>
+      <div class="mini-metrics">
+        <div class="mini-box">
+          <div class="ml">累计 / 可提现收益</div>
+          <div class="mv">¥1.18</div>
+        </div>
+        <div class="mini-box">
+          <div class="ml">实测基础千读单价</div>
+          <div class="mv">~¥3.43</div>
+        </div>
+        <div class="mini-box">
+          <div class="ml">达标所需日阅读（估）</div>
+          <div class="mv">~2.9 万/天</div>
+        </div>
+      </div>
+      <div class="callout ok">
+        <strong>单价与留存双升：</strong>昨日 ¥0.21 全由《租车跑网约车》长尾贡献（¥0.96→<strong>¥1.17</strong>），其平均阅读时长从 01:03 跃升至 <strong>01:29</strong>、完读率升至 <strong>25.0%</strong>，反推基础千读单价升至 <strong>~¥3.43</strong>（较昨日 ¥2.94 涨 16.7%）。商业闭环已跑通，离日赚百元只缺「<strong>稳定把图文点击率拉到 5%+ 撬动万级推荐池</strong>」。
+      </div>
+    </div>
+
+    <div class="tracker-card">
+      <div class="tracker-head">
+        <h2 class="tracker-title"><span class="dot-ind dot-c4"></span>5 天赛马硬裁定验收（12-26 至 12-30 · 37 条）</h2>
+        <span class="badge badge-warn">正式裁定节点</span>
+      </div>
+      <div class="gate-list">
+        <div class="gate-item">
+          <div class="gate-item-left">
+            <div class="gate-name">门槛 A · 跑出 ≥1 篇破千阅读单篇</div>
+            <div class="gate-desc">最高《租车跑网约车》达 <strong>341 读 / 23,343 展</strong>（日增 +1,286 展仍在爬坡），距破千差 659 读</div>
+          </div>
+          <div class="gate-val"><span class="badge badge-warn">34.1% · 未达标</span></div>
+        </div>
+        <div class="gate-item">
+          <div class="gate-item-left">
+            <div class="gate-name">门槛 B1 · 平均点击率 ≥5%</div>
+            <div class="gate-desc">体裁剧烈分化：<strong>小视频 19.9%</strong> 与今昨 2 篇算账图文（<strong>6.5% / 5.7%</strong>）达标；全量图文 1.36%、微头条 0.47%</div>
+          </div>
+          <div class="gate-val"><span class="badge badge-primary">局部突破 / 整体低</span></div>
+        </div>
+        <div class="gate-item">
+          <div class="gate-item-left">
+            <div class="gate-name">门槛 B2 · 真实读者评论破零 &amp; 收益验证</div>
+            <div class="gate-desc">真实读者评 <strong>1 条</strong>（《网约车》已回访）✓；且实现<strong>连续 3 日正收益（¥1.18）</strong>，超冷启动预期</div>
+          </div>
+          <div class="gate-val"><span class="badge badge-ok">已达标 ✓</span></div>
+        </div>
+      </div>
+      <div class="callout warn">
+        <strong>裁定结论：保留方案 A 方向、拒绝推倒重来，立刻「瘦身提质」</strong>——砍掉低效耗时的微头条（18 条仅 3 读），把火力 100% 集中到<strong>「4 主力算账图文 + 2 跨方向试水图文 + 2 算账口播小视频」</strong>，并请老板先拍板 AI 声明口径解锁停发 7 条。
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 图表区（纯 HTML/CSS/SVG，无外网 CDN） -->
+  <section class="panel">
+    <div class="section-head">
+      <h2 class="section-title"><span class="dot-ind dot-c1"></span>近 7 天趋势、三体裁终审对比与方向赛马榜（纯本地 SVG / CSS）</h2>
+      <span class="section-note">全部数据源自 12-24 至 12-30 raw 实测读数；无任何外网 CDN 请求</span>
+    </div>
+
+    <div class="charts-grid">
+      <!-- 图表1：近7天阅读/展现趋势 -->
+      <div class="chart-box">
+        <div class="chart-head">
+          <h3 class="chart-title">近 7 天日级阅读(播放) &amp; 展现趋势（12-24 至 12-30）</h3>
+          <span class="chart-sub">平台「作品数据 · 整体 · 全部」口径</span>
+        </div>
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--chart-1,#2563eb)"></span>日阅读(播放)量</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--chart-2,#10b981)"></span>产生正收益日（连赚3天）</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--muted,#cbd5e1);border:1px dashed var(--muted-foreground,#64748b)"></span>12-30 待明午 14:00 出数</span>
+        </div>
+        <svg viewBox="0 0 460 212" width="100%" role="img" aria-label="近7天日级阅读与展现趋势图" style="display:block;overflow:visible;">
+          <line x1="20" y1="30" x2="446" y2="30" stroke="var(--border,#e2e8f0)" stroke-dasharray="3 3" stroke-width="1" />
+          <line x1="20" y1="78" x2="446" y2="78" stroke="var(--border,#e2e8f0)" stroke-dasharray="3 3" stroke-width="1" />
+          <line x1="20" y1="126" x2="446" y2="126" stroke="var(--border,#e2e8f0)" stroke-width="1" />
+
+          <!-- sqrt-scaled bar height (max=232 -> 92px; height = max(6, round(sqrt(v/232)*92))) -->
+          <!-- 12-24: read 9 -> h=18, imp 1,494 -->
+          <rect x="34" y="108" width="32" height="18" rx="5" fill="var(--chart-1,#2563eb)" opacity="0.72" />
+          <text x="50" y="102" text-anchor="middle" font-size="11" font-weight="700" fill="var(--foreground,#0f172a)">9</text>
+          <text x="50" y="144" text-anchor="middle" font-size="11" font-weight="600" fill="var(--foreground,#0f172a)">12-24</text>
+          <text x="50" y="160" text-anchor="middle" font-size="10" fill="var(--muted-foreground,#64748b)">1,494展</text>
+          <text x="50" y="176" text-anchor="middle" font-size="10" fill="var(--muted-foreground,#64748b)">¥0</text>
+
+          <!-- 12-25: read 10 -> h=19, imp 773 -->
+          <rect x="94" y="107" width="32" height="19" rx="5" fill="var(--chart-1,#2563eb)" opacity="0.72" />
+          <text x="110" y="101" text-anchor="middle" font-size="11" font-weight="700" fill="var(--foreground,#0f172a)">10</text>
+          <text x="110" y="144" text-anchor="middle" font-size="11" font-weight="600" fill="var(--foreground,#0f172a)">12-25</text>
+          <text x="110" y="160" text-anchor="middle" font-size="10" fill="var(--muted-foreground,#64748b)">773展</text>
+          <text x="110" y="176" text-anchor="middle" font-size="10" fill="var(--muted-foreground,#64748b)">¥0</text>
+
+          <!-- 12-26: read 1 -> h=7, imp 307 -->
+          <rect x="154" y="119" width="32" height="7" rx="3" fill="var(--chart-1,#2563eb)" opacity="0.55" />
+          <text x="170" y="113" text-anchor="middle" font-size="11" font-weight="700" fill="var(--foreground,#0f172a)">1</text>
+          <text x="170" y="144" text-anchor="middle" font-size="11" font-weight="600" fill="var(--foreground,#0f172a)">12-26</text>
+          <text x="170" y="160" text-anchor="middle" font-size="10" fill="var(--muted-foreground,#64748b)">307展</text>
+          <text x="170" y="176" text-anchor="middle" font-size="10" fill="var(--muted-foreground,#64748b)">¥0</text>
+
+          <!-- 12-27: read 232 -> h=92, imp 15,620, rev 0.83 -->
+          <rect x="214" y="34" width="32" height="92" rx="5" fill="var(--chart-2,#10b981)" />
+          <text x="230" y="25" text-anchor="middle" font-size="12" font-weight="800" fill="var(--chart-2,#10b981)">232</text>
+          <text x="230" y="144" text-anchor="middle" font-size="11" font-weight="800" fill="var(--foreground,#0f172a)">12-27</text>
+          <text x="230" y="160" text-anchor="middle" font-size="10" font-weight="700" fill="var(--chart-2,#10b981)">15,620展</text>
+          <text x="230" y="176" text-anchor="middle" font-size="10" font-weight="800" fill="var(--chart-2,#10b981)">¥0.83</text>
+
+          <!-- 12-28: read 77 -> h=53, imp 8,765, rev 0.14 -->
+          <rect x="274" y="73" width="32" height="53" rx="5" fill="var(--chart-2,#10b981)" opacity="0.82" />
+          <text x="290" y="65" text-anchor="middle" font-size="12" font-weight="800" fill="var(--chart-2,#10b981)">77</text>
+          <text x="290" y="144" text-anchor="middle" font-size="11" font-weight="800" fill="var(--foreground,#0f172a)">12-28</text>
+          <text x="290" y="160" text-anchor="middle" font-size="10" font-weight="700" fill="var(--chart-2,#10b981)">8,765展</text>
+          <text x="290" y="176" text-anchor="middle" font-size="10" font-weight="800" fill="var(--chart-2,#10b981)">¥0.14</text>
+
+          <!-- 12-29: read 85 -> h=56, imp 2,790, rev 0.21 -->
+          <rect x="334" y="70" width="32" height="56" rx="5" fill="var(--chart-2,#10b981)" />
+          <text x="350" y="62" text-anchor="middle" font-size="12" font-weight="800" fill="var(--chart-2,#10b981)">85</text>
+          <text x="350" y="144" text-anchor="middle" font-size="11" font-weight="800" fill="var(--foreground,#0f172a)">12-29</text>
+          <text x="350" y="160" text-anchor="middle" font-size="10" font-weight="700" fill="var(--chart-2,#10b981)">2,790展</text>
+          <text x="350" y="176" text-anchor="middle" font-size="10" font-weight="800" fill="var(--chart-2,#10b981)">¥0.21</text>
+
+          <!-- 12-30: pending -->
+          <rect x="394" y="88" width="32" height="38" rx="5" fill="var(--secondary,#f1f5f9)" stroke="var(--muted-foreground,#94a3b8)" stroke-dasharray="4 3" stroke-width="1.2" />
+          <text x="410" y="111" text-anchor="middle" font-size="10" fill="var(--muted-foreground,#64748b)">待更新</text>
+          <text x="410" y="144" text-anchor="middle" font-size="11" font-weight="700" fill="var(--foreground,#0f172a)">12-30</text>
+          <text x="410" y="160" text-anchor="middle" font-size="10" fill="var(--muted-foreground,#64748b)">明午14点</text>
+          <text x="410" y="176" text-anchor="middle" font-size="10" fill="var(--muted-foreground,#64748b)">待结算</text>
+
+          <text x="20" y="202" font-size="10" fill="var(--muted-foreground,#64748b)">注：柱高按平方根比例缩放兼顾低值可读，柱顶与底部标精确值；12-29 展现回落但阅读(+10.4%)与收益(+50%)双双反升。</text>
+        </svg>
+        <div class="callout ok">
+          <strong>结构优化信号：</strong>12-29 全号展现虽从 8,765 回落至 2,790，但<strong>阅读(播放)反升至 85（整体点击率由 0.88% 跳升至 3.05%）、收益反升至 ¥0.21</strong>——由《网约车》高留存长尾（均读 1分29秒）与 2 条算账小视频（35 播）共同拉动。
+        </div>
+      </div>
+
+      <!-- 图表2：三体裁对比（17图文 vs 18微头条[A/B] vs 2小视频） -->
+      <div class="chart-box">
+        <div class="chart-head">
+          <h3 class="chart-title">三体裁 5 天终审对比 &amp; 微头条 A/B 对照</h3>
+          <span class="chart-sub">赛马 12-26~30 全量 37 条（括号内为今日 7 条首日快照）</span>
+        </div>
+
+        <div class="tri-grid">
+          <div class="tri-card win-pri">
+            <div class="tri-head"><span>深度图文</span><span class="badge badge-primary">变现压舱石</span></div>
+            <div class="tri-big">27,057 <span style="font-size:11px;font-weight:500;color:var(--muted-foreground,#64748b)">展</span></div>
+            <div class="tri-row"><span>5天 / 今日</span><strong>17 篇（今 4）</strong></div>
+            <div class="tri-row"><span>阅读 / 篇均</span><strong>369 / 21.7</strong></div>
+            <div class="tri-row"><span>今日 4 篇快照</span><strong>237 展 / 3 读</strong></div>
+            <div class="tri-row"><span>加权 CTR</span><strong>1.36%</strong></div>
+            <div class="tri-row"><span>累计收益</span><strong>¥1.18（100%）</strong></div>
+          </div>
+
+          <div class="tri-card warn-low">
+            <div class="tri-head"><span>微头条</span><span class="badge badge-danger">裁定淘汰</span></div>
+            <div class="tri-big">644 <span style="font-size:11px;font-weight:500;color:var(--muted-foreground,#64748b)">展</span></div>
+            <div class="tri-row"><span>5天 / 今日</span><strong>18 条（今 3）</strong></div>
+            <div class="tri-row"><span>阅读 / 篇均</span><strong>3 / 0.17</strong></div>
+            <div class="tri-row"><span>今日 3 条快照</span><strong>23 展 / 0 读</strong></div>
+            <div class="tri-row"><span>加权 CTR</span><strong>0.47%</strong></div>
+            <div class="tri-row"><span>近 2 天 9 条</span><strong>全 0 读 / ¥0</strong></div>
+          </div>
+
+          <div class="tri-card win-ok">
+            <div class="tri-head"><span>算账小视频</span><span class="badge badge-ok">24h 高转化</span></div>
+            <div class="tri-big">19.9% <span style="font-size:11px;font-weight:500;color:var(--muted-foreground,#64748b)">24h CTR</span></div>
+            <div class="tri-row"><span>5天 / 今日</span><strong>2 条（今暂停2）</strong></div>
+            <div class="tri-row"><span>24h 展现/播放</span><strong>176 展 / 35 播</strong></div>
+            <div class="tri-row"><span>篇均播放</span><strong>17.5 播（vs图文21.7）</strong></div>
+            <div class="tri-row"><span>最高均播</span><strong>00:55（重播！）</strong></div>
+            <div class="tri-row"><span>当前收益</span><strong>¥0（待破千播）</strong></div>
+          </div>
+        </div>
+
+        <div class="ab-inline">
+          <div class="ab-box">
+            <div class="ab-box-head">
+              <span>微头条 A 组 · 代码信息卡（10 条）</span>
+              <span class="badge badge-purple">CTR 0.58%</span>
+            </div>
+            <div style="font-size:11.5px;color:var(--muted-foreground,#64748b)">
+              累计 <strong>342 展</strong>（篇均 34.2）· <strong>2 读</strong> · 今日 2 条 21 展 0 读；最高单条 78 展（无破百）
+            </div>
+          </div>
+          <div class="ab-box">
+            <div class="ab-box-head">
+              <span>微头条 B 组 · 纯文字强观点（8 条）</span>
+              <span class="badge badge-danger">CTR 0.33%</span>
+            </div>
+            <div style="font-size:11.5px;color:var(--muted-foreground,#64748b)">
+              累计 <strong>302 展</strong>（篇均 37.8）· <strong>1 读</strong> · 今日 1 条 2 展 0 读；最高 94 展，效率垫底
+            </div>
+          </div>
+        </div>
+
+        <div class="callout danger">
+          <strong>三体裁终审结论：</strong>① <strong>深度图文</strong>贡献 97.1% 展现与 100% 收益；② <strong>9:16 算账小视频</strong>满 24h 稳住 15.4%–24.7% CTR，《车位包年》35 秒片长跑出 <strong>55 秒均播</strong>（明显重播），效率完胜旧 AI 拼图视频（7.4% CTR / 9 播）；③ <strong>微头条</strong> 18 条无论 A 卡还是 B 纯文全部锁死在百展内、近两日 9 条全 0 读，已证实不适合当前 0 粉冷启号，建议直接砍停或缩至 0–1 条。
+        </div>
+      </div>
+
+      <!-- 图表3：主力算账池 vs 跨方向试水池 赛马榜 -->
+      <div class="chart-box full">
+        <div class="chart-head">
+          <h3 class="chart-title">「主力算账池 vs 跨方向试水池」70/30 方向赛马榜（5 天实测）</h3>
+          <span class="chart-sub">主力池累计 15 篇（今 3 篇），跨方向试水池累计已发 2 篇（覆盖 2/5 方向；今日第 3 波试水 B 过审暂停）</span>
+        </div>
+
+        <div class="pool-grid">
+          <!-- 左：主力算账池 -->
+          <div class="pool-col">
+            <div class="pool-col-head">
+              <h4 class="pool-col-title">主力算账池（70% 底盘 · 赛马 15 篇 / 今日 3 篇）</h4>
+              <span class="badge badge-primary">27,004 展 · 369 读 · ¥1.18</span>
+            </div>
+
+            <div class="track-card live">
+              <div class="track-top">
+                <span class="track-name">主力 A · 普通人谋生 / 收入真账（8 篇，今 2 篇）</span>
+                <span class="badge badge-ok">创收核心 ¥1.17（99.2%）</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--chart-2,#10b981)"></div></div>
+              <div class="track-metrics">
+                累计 <strong>24,088 展</strong> · <strong>349 读</strong> · 加权 CTR <strong>1.45%</strong> · 最高均读 <strong>01:29</strong>（完读 25.0%）· 真实读者评 <strong>1 条</strong><br />
+                亮点：今日《早餐摊剩10份》首日 31 展 2 读 <strong>6.5% CTR</strong> 破 5% 线！《快递员》首日已冲 <strong>161 展</strong>（1 读）；昨日《贴砖》129 展 /《钟点工》119 展进入百展池
+              </div>
+            </div>
+
+            <div class="track-card live" style="border-left-color:var(--chart-1,#2563eb)">
+              <div class="track-top">
+                <span class="track-name">主力 B · 家庭大额硬开销 / 消费算账（7 篇，今 1 篇）</span>
+                <span class="badge badge-primary">稳健辅翼 ¥0.01</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width:26%;background:var(--chart-1,#2563eb)"></div></div>
+              <div class="track-metrics">
+                累计 <strong>2,916 展</strong> · <strong>20 读</strong> · 加权 CTR <strong>0.69%</strong> · 已出均读 <strong>00:21–00:45</strong>（《长期保险》累 ¥0.01）· 读者评 0<br />
+                亮点：昨日《车位包年3000元》满 24h 跑出 <strong>35 展 / 2 读 / 5.7% CTR</strong>（且同题小视频 24.7% CTR），验证「刚需包年/续费划算账」图文视频双通吃；今日《托管费》首日 9 展 0 读待 24h
+              </div>
+            </div>
+
+            <div class="callout ok" style="margin-top:auto;">
+              <strong>主力池复盘：</strong>连续两日出现 CTR &gt; 5% 样本（《车位包年》5.7%、《早餐摊》6.5%），共同特征是<strong>「具体日常高频交易 + 鲜明暖亮色/高反差大字封面」</strong>，下一步需将此类高点击单篇推入千展/万展池。
+            </div>
+          </div>
+
+          <!-- 右：跨方向试水池 -->
+          <div class="pool-col">
+            <div class="pool-col-head">
+              <h4 class="pool-col-title">跨方向试水池（30% 轮测 · 已跑 2 / 5 方向）</h4>
+              <span class="badge badge-pink">53 展 · 0 读 · 待补齐剩余 3 池</span>
+            </div>
+
+            <div class="track-card warn-track">
+              <div class="track-top">
+                <span class="track-name">①【试水·家庭代际关系 / 中年现实处境】</span>
+                <span class="badge badge-danger">24h 垫底 · 慎用故事体</span>
+              </div>
+              <div class="track-metrics">
+                12-29《奶奶答应接孩子放学，怎么连晚饭也归她了？》（满 24h）：展现 <strong>17</strong> · 阅读 <strong>0</strong> · CTR <strong>0%</strong> · 均读 <strong>--</strong> · 读者评 <strong>0</strong><br />
+                诊断：同日 5 篇主力均达 35–129 展，该文仅 17 展垫底，且前台被打「<strong>可能含故事情节，请注意甄别</strong>」标签；今日第 3 波《年夜饭》已过审暂停，后续暂停同类虚构剧情写法
+              </div>
+            </div>
+
+            <div class="track-card testing">
+              <div class="track-top">
+                <span class="track-name">⑤【试水·数码家电 / 买车维修防坑指南】</span>
+                <span class="badge badge-pink">今日首测 · 6h 观察中</span>
+              </div>
+              <div class="track-metrics">
+                12-30 14:51《冰箱宽不到80厘米，家里留了80厘米就能买？》：展现 <strong>36</strong> · 阅读 <strong>0</strong> · CTR <strong>0%</strong> · 均读 <strong>待更新</strong> · 读者评 <strong>0</strong><br />
+                诊断：发后 6 小时即拿 36 展（高于早 11:35 托管费 9 展），说明冷启分发正常、无故事标，关键看明日满 24h 点击转化
+              </div>
+            </div>
+
+            <div class="track-card queued">
+              <div class="track-top">
+                <span class="track-name">③【试水·中老年冬季健康避坑 / 体检指标权威科普】</span>
+                <span class="badge badge-ok">明日 12-31 优先试水 A</span>
+              </div>
+              <div class="track-metrics">图文 <strong>0 篇</strong>（尚未开测）· 契合头条核心人群，严守权威指标科普、不夸大病效底线，最具冲爆潜力</div>
+            </div>
+
+            <div class="track-card queued">
+              <div class="track-top">
+                <span class="track-name">②【社会民生热点 / 职场维权】 · ④【时代怀旧 / 历史民俗】</span>
+                <span class="badge badge-warn">明日优先试水 B（②优先）</span>
+              </div>
+              <div class="track-metrics">图文各 <strong>0 篇</strong>（尚未开测）· 建议明日先测 ②职场/消费维权规则清单，④怀旧民俗顺延 1-1 轮测，跑满 5 池再淘汰</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. 今日作品表（已发 7 条 + 过审暂停 7 条） -->
+  <section class="panel">
+    <div class="section-head">
+      <h2 class="section-title"><span class="dot-ind dot-c3"></span>今日作品明细（2026-12-30 · 实发 7 条 / 过审暂停 7 条）</h2>
+      <span class="section-note">已发 7 条取 20:32–20:53 单篇快照（均读/涨粉均为「待更新」，收益未结算）；16:15 起 7 条因 AI 声明冲突停发待拍板</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>波次 / 时间</th>
+            <th>标题 / 首段</th>
+            <th>体裁与池别</th>
+            <th>状态</th>
+            <th class="num">展现</th>
+            <th class="num">阅读 / 播放</th>
+            <th class="num">点击率</th>
+            <th class="num">后台评 / 读者评</th>
+            <th>链接</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="white-space:nowrap;">第1波 · 09:21</td>
+            <td>
+              <div class="work-title">快递员揽件收8400元，扣完运费月底剩多少？</div>
+              <div class="work-sub">今日图文最高展现（首日破 160 展）· 均读待更新</div>
+            </td>
+            <td><span class="pill pill-art">深度图文</span> <span class="pill">【主力·谋生真账】</span></td>
+            <td><span class="pill pill-ok">已发布</span></td>
+            <td class="num"><strong>161</strong></td>
+            <td class="num"><strong>1 读</strong></td>
+            <td class="num">0.6%</td>
+            <td class="num">1 / 0</td>
+            <td><a href="https://www.toutiao.com/article/7724900377786630691/" target="_blank" rel="noopener">查看</a></td>
+          </tr>
+          <tr>
+            <td style="white-space:nowrap;">第1波 · 10:04</td>
+            <td>
+              <div class="work-title">“红薯身价超车厘子”上了头条热榜。我在意的倒…</div>
+              <div class="work-sub">红薯条按斤称预算账 · 桃粉酒红信息卡</div>
+            </td>
+            <td><span class="pill pill-img">微头条·A卡</span> <span class="pill">消费算账</span></td>
+            <td><span class="pill pill-ok">已发布</span></td>
+            <td class="num">15</td>
+            <td class="num">0</td>
+            <td class="num">0%</td>
+            <td class="num">0 / 0</td>
+            <td><a href="https://www.toutiao.com/w/1885964872459340/" target="_blank" rel="noopener">查看</a></td>
+          </tr>
+          <tr>
+            <td style="white-space:nowrap;">第1波 · 10:53</td>
+            <td>
+              <div class="work-title">看到百度热榜上演员转行送外卖的话题，我觉得拿…</div>
+              <div class="work-sub">淡旺月现金流顺序 · 零配图纯文</div>
+            </td>
+            <td><span class="pill pill-txt">微头条·B纯文</span> <span class="pill">收入观点</span></td>
+            <td><span class="pill pill-ok">已发布</span></td>
+            <td class="num">2</td>
+            <td class="num">0</td>
+            <td class="num">0%</td>
+            <td class="num">0 / 0</td>
+            <td><a href="https://www.toutiao.com/w/1885967995019276/" target="_blank" rel="noopener">查看</a></td>
+          </tr>
+          <tr>
+            <td style="white-space:nowrap;">第1波 · 11:35</td>
+            <td>
+              <div class="work-title">双职工交1800元托管费，算完每月多花360元值吗？</div>
+              <div class="work-sub">小视频 1 母稿 · 首日暂 9 展待明午 24h 复核</div>
+            </td>
+            <td><span class="pill pill-art">深度图文</span> <span class="pill">【主力·家庭硬开销】</span></td>
+            <td><span class="pill pill-ok">已发布</span></td>
+            <td class="num">9</td>
+            <td class="num">0</td>
+            <td class="num">0%</td>
+            <td class="num">0 / 0</td>
+            <td><a href="https://www.toutiao.com/article/7724935079864173071/" target="_blank" rel="noopener">查看</a></td>
+          </tr>
+          <tr>
+            <td style="white-space:nowrap;">第2波 · 13:55</td>
+            <td>
+              <div class="work-title">早餐摊每天备100份，收摊剩10份要少赚多少？</div>
+              <div class="work-sub">小视频 2 母稿 · <strong>今日最高 CTR（6.5%）</strong>，暖米黄+红棕封面表现佳</div>
+            </td>
+            <td><span class="pill pill-art">深度图文</span> <span class="pill">【主力·谋生真账】</span></td>
+            <td><span class="pill pill-ok">已发布</span></td>
+            <td class="num">31</td>
+            <td class="num"><strong>2 读</strong></td>
+            <td class="num"><strong>6.5%</strong></td>
+            <td class="num">1 / 0</td>
+            <td><a href="https://www.toutiao.com/article/7724971140636836387/" target="_blank" rel="noopener">查看</a></td>
+          </tr>
+          <tr>
+            <td style="white-space:nowrap;">第2波 · 14:51</td>
+            <td>
+              <div class="work-title">冰箱宽不到80厘米，家里留了80厘米就能买？</div>
+              <div class="work-sub">第 2 个跨方向试水样本 · 冰蓝示意图，6h 获 36 展待 24h 验点击</div>
+            </td>
+            <td><span class="pill pill-trial">深度图文</span> <span class="pill pill-trial">【试水·数码家电防坑】</span></td>
+            <td><span class="pill pill-ok">已发布</span></td>
+            <td class="num">36</td>
+            <td class="num">0</td>
+            <td class="num">0%</td>
+            <td class="num">0 / 0</td>
+            <td><a href="https://www.toutiao.com/article/7724985342276747810/" target="_blank" rel="noopener">查看</a></td>
+          </tr>
+          <tr>
+            <td style="white-space:nowrap;">第2波 · 15:34</td>
+            <td>
+              <div class="work-title">看到临沂新人在海底捞办了约四十桌婚宴，我最想…</div>
+              <div class="work-sub">九派新闻热榜婚宴算账 · 桃粉信息卡</div>
+            </td>
+            <td><span class="pill pill-img">微头条·A卡</span> <span class="pill">民生算账</span></td>
+            <td><span class="pill pill-ok">已发布</span></td>
+            <td class="num">6</td>
+            <td class="num">0</td>
+            <td class="num">0%</td>
+            <td class="num">0 / 0</td>
+            <td><a href="https://www.toutiao.com/w/1885985665590284/" target="_blank" rel="noopener">查看</a></td>
+          </tr>
+
+          <!-- 暂停未发 7 条 -->
+          <tr class="paused-row">
+            <td style="white-space:nowrap;">第2波 · 16:15档</td>
+            <td>
+              <div class="work-title">托管费1800元，自己接能省下多少？（36.02秒）</div>
+              <div class="work-sub">已听审通过并传编辑页 · 因 edge-tts 合成音与不勾声明冲突暂停未点发布</div>
+            </td>
+            <td><span class="pill pill-vid">9:16小视频</span> <span class="pill">【主力·一鱼两吃】</span></td>
+            <td><span class="pill pill-pause">暂停待裁定</span></td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td>未发布</td>
+          </tr>
+          <tr class="paused-row">
+            <td style="white-space:nowrap;">第2波 · 17:00档</td>
+            <td>
+              <div class="work-title">要不要现在换手机（“两新”消费品补贴观点）</div>
+              <div class="work-sub">已过审 · 因平台“引用AI”说明含技术生成文字，按冲突停发指令未提交</div>
+            </td>
+            <td><span class="pill pill-txt">微头条·B纯文</span> <span class="pill">消费观点</span></td>
+            <td><span class="pill pill-pause">暂停待裁定</span></td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td>未发布</td>
+          </tr>
+          <tr class="paused-row">
+            <td style="white-space:nowrap;">第3波 · 18:10档</td>
+            <td>
+              <div class="work-title">做保洁一小时收60元，出门一天能挣多少？</div>
+              <div class="work-sub">内容+算术+视觉审核通过，待老板明确声明口径后免重审放行</div>
+            </td>
+            <td><span class="pill pill-art">深度图文</span> <span class="pill">【主力·谋生真账】</span></td>
+            <td><span class="pill pill-pause">暂停待裁定</span></td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td>未发布</td>
+          </tr>
+          <tr class="paused-row">
+            <td style="white-space:nowrap;">第3波 · 18:45档</td>
+            <td>
+              <div class="work-title">8元电话套餐（百度热榜资费对照）</div>
+              <div class="work-sub">内容审核通过 · 若裁定砍微头条可不补发</div>
+            </td>
+            <td><span class="pill pill-img">微头条·A卡</span> <span class="pill">消费算账</span></td>
+            <td><span class="pill pill-pause">暂停待裁定</span></td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td>未发布</td>
+          </tr>
+          <tr class="paused-row">
+            <td style="white-space:nowrap;">第3波 · 19:15档</td>
+            <td>
+              <div class="work-title">爸妈说过年都回来，谁来做那桌年夜饭？</div>
+              <div class="work-sub">内容审核通过 · 明确设想场景，待声明拍板后可发或让位健康/维权试水</div>
+            </td>
+            <td><span class="pill pill-trial">深度图文</span> <span class="pill pill-trial">【试水·家庭代际关系】</span></td>
+            <td><span class="pill pill-pause">暂停待裁定</span></td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td>未发布</td>
+          </tr>
+          <tr class="paused-row">
+            <td style="white-space:nowrap;">第3波 · 19:45档</td>
+            <td>
+              <div class="work-title">早餐摊剩10份饭团，少赚30还是60？（33.09秒）</div>
+              <div class="work-sub">已人工听审 33.09 秒全片通过 · 母稿今日已跑出 6.5% CTR，放行即高潜</div>
+            </td>
+            <td><span class="pill pill-vid">9:16小视频</span> <span class="pill">【主力·一鱼两吃】</span></td>
+            <td><span class="pill pill-pause">暂停待裁定</span></td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td>未发布</td>
+          </tr>
+          <tr class="paused-row">
+            <td style="white-space:nowrap;">第3波 · 20:10档</td>
+            <td>
+              <div class="work-title">跨年聚餐预算（百度热榜聚餐分摊观点）</div>
+              <div class="work-sub">内容审核通过 · 若裁定砍纯文微头条可直接作废</div>
+            </td>
+            <td><span class="pill pill-txt">微头条·B纯文</span> <span class="pill">民生观点</span></td>
+            <td><span class="pill pill-pause">暂停待裁定</span></td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td class="num">—</td>
+            <td>未发布</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 5B. 昨日 12-29 满 24h 验真 & 核心长尾旧作跟踪 -->
+  <section class="panel">
+    <div class="section-head">
+      <h2 class="section-title"><span class="dot-ind dot-c2"></span>昨日（12-29）重点作品满 24h 验真 &amp; 核心长尾追踪</h2>
+      <span class="section-note">括号内为较昨晚 12-29 raw 的 24 小时真实增量</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>发布时间</th>
+            <th>标题</th>
+            <th>体裁与池别</th>
+            <th class="num">累计展现（24h增）</th>
+            <th class="num">阅读 / 播放</th>
+            <th class="num">点击率</th>
+            <th class="num">均读(播) / 完成率</th>
+            <th class="num">累计收益</th>
+            <th>链接</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="white-space:nowrap;">12-27 09:39</td>
+            <td><div class="work-title">租车跑网约车，一天到账400元，月底能剩多少？</div></td>
+            <td><span class="pill pill-art">图文</span> <span class="pill">主力·谋生</span></td>
+            <td class="num"><strong>23,343</strong>（+1,286）</td>
+            <td class="num"><strong>341 读</strong>（+14）</td>
+            <td class="num">1.5%</td>
+            <td class="num"><strong>01:29</strong> / <strong>25.0%</strong></td>
+            <td class="num"><strong>¥1.17</strong>（+0.21）</td>
+            <td><a href="https://www.toutiao.com/article/7723790608728424975/" target="_blank" rel="noopener">查看</a></td>
+          </tr>
+          <tr>
+            <td style="white-space:nowrap;">12-26 19:31</td>
+            <td><div class="work-title">买长期保险前，先算一遍明年的保费：几张保单别只看单张账</div></td>
+            <td><span class="pill pill-art">图文</span> <span class="pill">主力·硬开销</span></td>
+            <td class="num"><strong>2,342</strong>（+18）</td>
+            <td class="num"><strong>13 读</strong>（+0）</td>
+            <td class="num">0.6%</td>
+            <td class="num">00:43 / —</td>
+            <td class="num"><strong>¥0.01</strong></td>
+            <td><a href="https://www.toutiao.com/article/7723571697106813455/" target="_blank" rel="noopener">查看</a></td>
+          </tr>
+          <tr>
+            <td style="white-space:nowrap;">12-29 19:49</td>
+            <td><div class="work-title">车位包年3000元，停多少天才划算？（35秒）</div></td>
+            <td><span class="pill pill-vid">小视频</span> <span class="pill">一鱼两吃</span></td>
+            <td class="num"><strong>85</strong>（+74）</td>
+            <td class="num"><strong>21 播</strong>（+14）</td>
+            <td class="num"><strong>24.7%</strong></td>
+            <td class="num"><strong>00:55</strong> / 14.8%</td>
+            <td class="num">¥0</td>
+            <td><a href="https://www.toutiao.com/video/7724691847389397046/" target="_blank" rel="noopener">查看</a></td>
+          </tr>
+          <tr>
+            <td style="white-space:nowrap;">12-29 16:20</td>
+            <td><div class="work-title">代驾末单80元剩33元，怎么算出多留43元？（36秒）</div></td>
+            <td><span class="pill pill-vid">小视频</span> <span class="pill">一鱼两吃</span></td>
+            <td class="num"><strong>91</strong>（+70，详92）</td>
+            <td class="num"><strong>14 播</strong>（+6）</td>
+            <td class="num"><strong>15.4%</strong></td>
+            <td class="num">00:08 / 12.3%</td>
+            <td class="num">¥0</td>
+            <td><a href="https://www.toutiao.com/video/7724637870090453019/" target="_blank" rel="noopener">查看</a></td>
+          </tr>
+          <tr>
+            <td style="white-space:nowrap;">12-29 18:16</td>
+            <td><div class="work-title">车位包年3000元，少停20天反倒多花300元</div></td>
+            <td><span class="pill pill-art">图文</span> <span class="pill">主力·硬开销</span></td>
+            <td class="num">35（+24）</td>
+            <td class="num"><strong>2 读</strong>（+2）</td>
+            <td class="num"><strong>5.7%</strong></td>
+            <td class="num">00:21 / —</td>
+            <td class="num">¥0</td>
+            <td><a href="https://www.toutiao.com/article/7724666970885161507/" target="_blank" rel="noopener">查看</a></td>
+          </tr>
+          <tr>
+            <td style="white-space:nowrap;">12-29 13:55</td>
+            <td><div class="work-title">贴砖谈好9000元，月底怎么只拿回5400元？</div></td>
+            <td><span class="pill pill-art">图文</span> <span class="pill">主力·谋生</span></td>
+            <td class="num">129（+79）</td>
+            <td class="num">1 读（+1）</td>
+            <td class="num">0.8%</td>
+            <td class="num">-- / —</td>
+            <td class="num">¥0</td>
+            <td><a href="https://www.toutiao.com/article/7724600075967595042/" target="_blank" rel="noopener">查看</a></td>
+          </tr>
+          <tr>
+            <td style="white-space:nowrap;">12-29 14:51</td>
+            <td><div class="work-title">房租每月便宜400元，搬家那天却要备9600元</div></td>
+            <td><span class="pill pill-art">图文</span> <span class="pill">主力·硬开销</span></td>
+            <td class="num">118（+87）</td>
+            <td class="num">1 读（+0）</td>
+            <td class="num">0.8%</td>
+            <td class="num">00:01 / —</td>
+            <td class="num">¥0</td>
+            <td><a href="https://www.toutiao.com/article/7724614242912977408/" target="_blank" rel="noopener">查看</a></td>
+          </tr>
+          <tr>
+            <td style="white-space:nowrap;">12-29 19:20</td>
+            <td><div class="work-title">奶奶答应接孩子放学，怎么连晚饭也归她了？</div></td>
+            <td><span class="pill pill-trial">图文</span> <span class="pill pill-trial">试水·代际</span></td>
+            <td class="num">17（+15）</td>
+            <td class="num">0 读</td>
+            <td class="num">0%</td>
+            <td class="num">-- / —</td>
+            <td class="num">¥0</td>
+            <td><a href="https://www.toutiao.com/article/7724683815121207843/" target="_blank" rel="noopener">查看</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 6. 12-30 晚正式阶段裁定方案 & 明日权重微调建议 -->
+  <section class="panel">
+    <div class="section-head">
+      <h2 class="section-title"><span class="dot-ind dot-c4"></span>12-30 晚正式阶段裁定方案 &amp; 明日（12-31）权重微调建议</h2>
+      <span class="section-note">请老板今晚拍板 2 项核心决策，拍板后明日 08:00 第 1 波即按新方案切换</span>
+    </div>
+
+    <div class="verdict-banner">
+      <div class="verdict-title">
+        <span>推荐总裁定：坚持方案 A，升级为「日发 8 条精兵全矩阵」（砍微头条、保图文+小视频、补跑 3 大跨方向试水）</span>
+        <span class="badge badge-ok">推荐采纳</span>
+      </div>
+      <p class="verdict-desc">
+        <strong>依据：</strong>5 天 37 条实发样本已验证 <strong>「普通人谋生 + 家庭硬开销」深度图文具备连续创收力</strong>（连赚 3 日累计 ¥1.18、基础千读单价 ~¥3.43、均读 1分29秒），且 <strong>9:16 算账小视频 24h 点击率 15.4%–24.7%</strong> 具备极高破圈潜力；唯一拖后腿的是<strong>微头条（18 条仅 3 读 / 0.47% CTR / ¥0）</strong>，占用近半执行精力却零变现。没必要推倒重来切方案 B，立即减脂增肌即可放大产出。
+      </p>
+    </div>
+
+    <div class="strategy-grid">
+      <div class="strat-card urgent">
+        <div class="strat-head">
+          <span>决策 1（紧急）：明确 AI 撰写与合成配音声明口径</span>
+          <span class="badge badge-danger">解锁停发 7 条</span>
+        </div>
+        <p class="strat-body">
+          今日 16:15 起因平台「引用AI」说明涵盖技术生成文字/图片/视频、网信办标识办法覆盖合成音频（edge-tts），与「全线不勾 AI 声明」红线冲突，致 7 条过审稿暂停。<strong>请老板拍板：</strong><br />
+          · <strong>选项 A（合规稳健，推荐）</strong>：AI 辅助文与合成音小视频如实勾选对应声明（或图文改为高度人工重构，小视频按规声明/换真人配音），彻底消除下架与扣分风险，今晚停发的高潜图文《保洁60元》与两支小视频明日按新口径错峰放行；<br />
+          · <strong>选项 B（先停合成音）</strong>：暂缓 edge-tts 小视频，先明确图文声明口径恢复深度图文发布。
+        </p>
+      </div>
+
+      <div class="strat-card">
+        <div class="strat-head">
+          <span>决策 2（淘汰项）：微头条从 6 条/天直接砍停（或最多留 1 条有图）</span>
+          <span class="badge badge-danger">坚决止损</span>
+        </div>
+        <p class="strat-body">
+          5 天实测 18 条（10 A卡 + 8 B纯文）累计仅 <strong>644 展 / 3 读 / ¥0</strong>，单条无一破百展，近 2 日 9 条全部 <strong>0 阅读</strong>，纯文 B 组 CTR 仅 0.33%。建议<strong>正式淘汰纯文字微头条</strong>，微头条整体从 6 条/天砍至 <strong>0 条</strong>（仅遇超级热榜偶发 1 条有图卡），将节省出的 40%+ 产能全部投入图文标题/封面打磨与小视频。
+        </p>
+      </div>
+
+      <div class="strat-card">
+        <div class="strat-head">
+          <span>加码项：4 篇主力深度图文 + 2 条算账口播小视频（狠抓 CTR≥5%）</span>
+          <span class="badge badge-ok">核心放大</span>
+        </div>
+        <p class="strat-body">
+          <strong>主力图文（4 篇/天）</strong>：保持 2 谋生（快递/早餐/保洁/货拉拉/网约车续篇）+ 2 家庭硬开销/社保医保。复制今日《早餐摊》(6.5%)与昨日《车位包年》(5.7%)的高点击视觉公式——<strong>高辨识暖亮色大字+具体损益数字反差</strong>，每篇结尾增设强共鸣「关注领系列账本」软钩子破 0 粉僵局。<br />
+          <strong>算账小视频（2 条/天）</strong>：声明口径拍板后立刻放行已过审的《托管费》《早餐摊》两支，紧盯破千播放后的变现单价。
+        </p>
+      </div>
+
+      <div class="strat-card">
+        <div class="strat-head">
+          <span>跨方向试水微调：停虚构故事体，明日必跑「健康科普 + 职场维权」</span>
+          <span class="badge badge-pink">补齐 5 池赛马</span>
+        </div>
+        <p class="strat-body">
+          ①代际关系《奶奶接娃》满 24h 仅 17 展 0 读且触发「可能含故事情节」标，<strong>立即叫停虚构对话故事体</strong>（停发的《年夜饭》暂缓让位）；⑤数码家电《冰箱留80cm》明午看满 24h 数据再评。明日（12-31）跨方向 2 篇必须首测尚未开跑的 <strong>③中老年冬季健康避坑/体检指标权威科普（试水 A）</strong> 与 <strong>②社会民生/职场打工人权益与消费维权（试水 B）</strong>，跑完 5 池再定最终留存。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. 异常与合规说明 -->
+  <section class="panel">
+    <div class="section-head">
+      <h2 class="section-title"><span class="dot-ind dot-c5"></span>异常事件、数据缺失与合规核查说明</h2>
+      <span class="section-note">全部照实标注，不补数不编造</span>
+    </div>
+    <div class="notes-grid">
+      <div class="note-card">
+        <h3 class="note-title"><span class="dot-ind dot-err"></span>16:15 声明冲突停发异常</h3>
+        <ul class="note-list">
+          <li><strong>停发范围：</strong>第 2 波 16:15 小视频 1（已传编辑页未点发布、未确认云端存稿）与 17:00 微 4（未存稿），以及第 3 波全部 5 条（内容与全片听审均已过审），合计 <strong>7 条</strong>。</li>
+          <li><strong>停发原因：</strong>平台发布页 AI 声明明确涵盖技术生成文字/图片/视频，且网信办标识办法覆盖 edge-tts 合成音频，与既有「不勾 AI 声明」红线冲突，执行侧主动停发报请老板裁定，合规处置无误。</li>
+          <li><strong>续发前置：</strong>老板拍板新声明口径后，先全状态查重再错峰发布（内容无需重审）。</li>
+        </ul>
+      </div>
+
+      <div class="note-card">
+        <h3 class="note-title"><span class="dot-ind dot-c4"></span>数据缺失与口径标注</h3>
+        <ul class="note-list">
+          <li><strong>当日整体缺失：</strong>12-30 全账号整体展现/阅读、当日涨粉/掉粉、当日结算收益均缺失（平台截止 12-29，明午 14:00 更新）；今日 7 条阅读时长与涨粉均为「待更新」。</li>
+          <li><strong>详情页补查说明：</strong>本次单篇详情仅补录《租车跑网约车》完整读数（及 12-29 两条小视频详情），其余文章/微头条因补查时页面读取超时未逐条展开，完成率与单篇涨粉缺失；平台无独立「读至文末人数占比」字段。</li>
+          <li><strong>提现、活动与即梦：</strong>提现明细「暂无数据」（结算周期/扣税/打款状态缺失）；4 项活动均显累计 0 天（打卡季仍显「再发NaN天可分」）；即梦 CLI 查得 <strong>73 积分</strong>（20 分今晚 23:59:59 到期），当前全量代码制图、零消耗。</li>
+        </ul>
+      </div>
+
+      <div class="note-card">
+        <h3 class="note-title"><span class="dot-ind dot-c2"></span>评论回复与平台疑似 AI 标核查</h3>
+        <ul class="note-list">
+          <li><strong>读者评论：</strong>14:15 午检全号评论管理共 16 条（15 条本号自评 + 1 条 12-27 读者「张立风扬」留评已回复），今日新增读者评论 <strong>0 条</strong>、新增回复 <strong>0 条</strong>；已发 7 条均在发后 10 分钟内完成 1 条本号自评并回读确认。</li>
+          <li><strong>疑似 AI 标核查：</strong>14:15 午检实核上午已发 4 条（快递员/红薯/淡旺月/托管费）后台与公开页正文区<strong>均无首发标签、无「图片疑似AI生成」提示</strong>；下午已发 3 条（早餐摊/冰箱/婚宴）均用代码渲染图无 TC260:AIGC 元数据，明午例行复核。</li>
+          <li><strong>账号安全：</strong>安全中心 <strong>100 分</strong>，无新增违规或扣分通知（最新审核通知仍为 12-20 旧记录）；草稿箱仅保留 1 条 12-26 停发通勤旧稿。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot-note">
+    小满的生活笔记 · 2026-12-30 晚间数据看板（5 天赛马正式裁定） · 数据源：raw-2026-12-30.md &amp; 发布记录.md（采集截止 20:53:13） · 制作：头条领导
+  </div>
+
+</div>
+
+<script>
+(function(){
+  function applyTheme(t){
+    var r = document.documentElement;
+    if(t === 'dark'){
+      r.style.setProperty('--background', '#0b1120');
+      r.style.setProperty('--foreground', '#e2e8f0');
+      r.style.setProperty('--card', '#111827');
+      r.style.setProperty('--card-foreground', '#f1f5f9');
+      r.style.setProperty('--secondary', '#1e293b');
+      r.style.setProperty('--secondary-foreground', '#cbd5e1');
+      r.style.setProperty('--muted', '#1e293b');
+      r.style.setProperty('--muted-foreground', '#94a3b8');
+      r.style.setProperty('--border', '#263248');
+      r.style.setProperty('--primary', '#60a5fa');
+      r.style.setProperty('--primary-foreground', '#0b1120');
+      r.style.setProperty('--chart-1', '#60a5fa');
+      r.style.setProperty('--chart-2', '#34d399');
+      r.style.setProperty('--chart-3', '#a78bfa');
+      r.style.setProperty('--chart-4', '#fbbf24');
+      r.style.setProperty('--chart-5', '#f472b6');
+      r.style.setProperty('--destructive', '#f87171');
+    } else {
+      ['--background','--foreground','--card','--card-foreground','--secondary','--secondary-foreground','--muted','--muted-foreground','--border','--primary','--primary-foreground','--chart-1','--chart-2','--chart-3','--chart-4','--chart-5','--destructive'].forEach(function(k){ r.style.removeProperty(k); });
+    }
+  }
+  function postHeight(){
+    var h = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+    if(window.parent && window.parent !== window){
+      window.parent.postMessage({ type: 'xm-board-height', height: h }, '*');
+    }
+  }
+  window.addEventListener('message', function(e){
+    if(e.data && e.data.type === 'xm-set-theme'){
+      applyTheme(e.data.theme);
+      setTimeout(postHeight, 60);
+    }
+  });
+  if(location.search.indexOf('theme=dark') !== -1) applyTheme('dark');
+  window.addEventListener('load', function(){
+    document.body.style.padding = '14px';
+    postHeight();
+    setTimeout(postHeight, 300);
+    setTimeout(postHeight, 1000);
+  });
+  if(typeof ResizeObserver !== 'undefined'){
+    new ResizeObserver(postHeight).observe(document.documentElement);
+  }
+})();
+</script>
+</body>
+</html>
